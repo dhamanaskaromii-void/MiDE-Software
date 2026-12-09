@@ -62,3 +62,22 @@
 Day 5 – Authentication URLs and Views.
 
 **Note:** Only mark tasks completed after implementation and testing.
+
+
+## Day 7 – Homepage and Frontend Integration
+
+### Work completed
+- Created the MiDE AURA homepage.
+- Connected homepage view with Django URLs.
+- Configured global templates directory.
+- Connected CSS and JavaScript static files.
+- Implemented responsive homepage styling.
+- Tested homepage navigation and login link.
+- Verified Admin, Student and Counsellor dashboards.
+- Tested frontend and backend integration.
+
+### Status
+Day 7 completed successfully.
+
+### Next task
+Day 8 – Student Management Module.

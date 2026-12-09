@@ -1,0 +1,34 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | MiDE AURA</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <main class="about">
+        <h1>My Student Profile</h1>
+
+        <h2>{{ student.full_name }}</h2>
+
+        <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+        <p><strong>Email:</strong> {{ student.email }}</p>
+        <p><strong>Phone:</strong> {{ student.phone }}</p>
+        <p><strong>City:</strong> {{ student.city }}</p>
+        <p><strong>Qualification:</strong> {{ student.qualification }}</p>
+        <p><strong>Stream:</strong> {{ student.stream }}</p>
+        <p><strong>Percentage:</strong> {{ student.percentage }}</p>
+        <p><strong>Preferred Course:</strong> {{ student.preferred_course }}</p>
+        <p><strong>Admission Status:</strong> {{ student.get_status_display }}</p>
+
+        <a href="{% url 'home' %}">Back to Homepage</a>
+    </main>
+
+</body>
+</html>
