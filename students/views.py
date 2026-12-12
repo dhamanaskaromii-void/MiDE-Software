@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 
 from accounts.decorators import role_required
-from .forms import StudentForm
+from .forms import StudentForm, StudentProfileForm
 from .models import Student
 
 User = get_user_model()
@@ -50,6 +50,7 @@ def register_student(request):
     )
 
 
+
 @login_required
 @role_required('STUDENT')
 def student_profile(request):
@@ -58,9 +59,99 @@ def student_profile(request):
         Student,
         user=request.user
     )
+    
+    
+    # Calculate student profile completion
+
+    profile_fields = [
+        student.full_name,
+        student.email,
+        student.phone,
+        student.date_of_birth,
+        student.gender,
+        student.address,
+        student.city,
+        student.state,
+        student.pincode,
+        student.guardian_name,
+        student.guardian_phone,
+        student.qualification,
+        student.stream,
+        student.passing_year,
+        student.percentage,
+        student.preferred_course,
+    ]
+
+    completed_fields = sum(
+        1 for field in profile_fields
+        if field is not None and str(field).strip() != ""
+    )
+
+    total_fields = len(profile_fields)
+
+    profile_completion = round(
+        (completed_fields / total_fields) * 100
+    )
+    
+    
+    # Identify missing profile information
+
+    field_labels = {
+        'full_name': 'Full Name',
+        'email': 'Email Address',
+        'phone': 'Contact Number',
+        'date_of_birth': 'Date of Birth',
+        'gender': 'Gender',
+        'address': 'Address',
+        'city': 'City',
+        'state': 'State',
+        'pincode': 'PIN Code',
+        'guardian_name': 'Guardian Name',
+        'guardian_phone': 'Guardian Phone',
+        'qualification': 'Qualification',
+        'stream': 'Academic Stream',
+        'passing_year': 'Passing Year',
+        'percentage': 'Academic Percentage',
+        'preferred_course': 'Preferred Course',
+    }
+
+    missing_fields = []
+
+    for field_name, label in field_labels.items():
+        value = getattr(student, field_name)
+
+        if value is None or str(value).strip() == '':
+            missing_fields.append(label)
+
+
+
+    if request.method == 'POST':
+        form = StudentProfileForm(
+            request.POST or None,
+            instance=student
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                'Your profile has been updated successfully.'
+            )
+
+            return redirect('student_profile')
+
+    else:
+        form = StudentProfileForm(instance=student)
 
     return render(
         request,
         'students/student_profile.html',
-        {'student': student}
+        {
+            'student': student,
+            'form': form,
+            'profile_completion': profile_completion,
+            'missing_fields': missing_fields
+        }
     )
+

@@ -1,0 +1,591 @@
+:root {
+    --green: #168a35;
+    --deep: #075222;
+    --soft: #eaf7ed;
+    --pale: #f3faf4;
+    --ink: #1d3023;
+    --muted: #78847b;
+    --line: #e6ede7;
+    --page: #f7faf7;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--page);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Header */
+
+.topbar {
+    min-height: 76px;
+    padding: 12px 6%;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.brand img {
+    width: 145px;
+    max-height: 52px;
+    object-fit: contain;
+}
+
+.brand-divider {
+    height: 35px;
+    border-left: 1px solid var(--line);
+}
+
+.topbar-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.topbar-label span,
+.eyebrow {
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.topbar-label strong {
+    font-size: 15px;
+}
+
+.back-link {
+    margin-left: auto;
+    color: var(--deep);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.back-link:hover {
+    color: var(--green);
+}
+
+/* Main Container */
+
+.page-container {
+    width: min(1000px, 90%);
+    margin: 45px auto;
+}
+
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.page-heading h1 {
+    margin: 10px 0;
+    font-size: 30px;
+}
+
+.page-heading p,
+.section-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Notifications */
+
+.notification {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.notification.success {
+    background: var(--soft);
+    color: var(--deep);
+}
+
+.notification.error {
+    background: #fff0f0;
+    color: #a52a2a;
+}
+
+/* Form */
+
+.college-form {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.form-section {
+    padding: 30px;
+    border-bottom: 1px solid var(--line);
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.section-number {
+    width: 36px;
+    height: 36px;
+    background: var(--soft);
+    color: var(--green);
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.section-heading h2 {
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.required {
+    color: #dc4545;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(22, 138, 53, 0.1);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 105px;
+}
+
+.field-error {
+    color: #c0392b;
+    font-size: 12px;
+}
+
+.error-box {
+    padding: 15px;
+    margin: 20px 30px 0;
+    background: #fff0f0;
+    color: #a52a2a;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* Checkbox */
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.checkbox-group label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-check-input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--green);
+    cursor: pointer;
+}
+
+/* Buttons */
+
+.form-actions {
+    padding: 22px 30px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    background: var(--pale);
+}
+
+.cancel-btn,
+.submit-btn {
+    padding: 12px 22px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.cancel-btn {
+    border: 1px solid var(--line);
+    background: white;
+}
+
+.submit-btn {
+    border: none;
+    background: var(--green);
+    color: white;
+    transition: background 0.2s;
+}
+
+.submit-btn:hover {
+    background: var(--deep);
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+
+    .topbar {
+        padding: 12px 5%;
+        gap: 10px;
+    }
+
+    .brand img {
+        width: 105px;
+    }
+
+    .topbar-label strong {
+        font-size: 12px;
+    }
+
+    .topbar-label span {
+        font-size: 8px;
+    }
+
+    .back-link {
+        font-size: 11px;
+    }
+
+    .page-container {
+        width: 92%;
+        margin: 28px auto;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .form-section {
+        padding: 22px 17px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .form-actions {
+        padding: 18px;
+    }
+
+    .cancel-btn,
+    .submit-btn {
+        padding: 11px 15px;
+    }
+}
+
+/* Course Registration Form */
+
+.form-card {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 35px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.required {
+    color: #dc3535;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--white);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+}
+
+.form-group textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(22, 138, 53, 0.10);
+}
+
+.checkbox-group {
+    flex-direction: row;
+    align-items: center;
+}
+
+.checkbox-group input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--green);
+}
+
+.checkbox-group label {
+    order: 2;
+}
+
+.help-text {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.field-error,
+.form-errors {
+    color: #c62828;
+    font-size: 12px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid var(--line);
+}
+
+.cancel-btn {
+    padding: 13px 22px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+
+    .form-card {
+        padding: 22px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .form-actions a,
+    .form-actions button {
+        text-align: center;
+    }
+
+}
+
+/* =================================
+   COURSE REGISTRATION FORM
+================================= */
+
+.form-card {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 35px;
+}
+
+.section-heading {
+    margin-bottom: 28px;
+}
+
+.section-heading h2 {
+    color: var(--ink);
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.required {
+    color: #dc3535;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: white;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+}
+
+.form-group textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(22, 138, 53, 0.10);
+}
+
+.checkbox-group {
+    flex-direction: row;
+    align-items: center;
+}
+
+.checkbox-group input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--green);
+}
+
+.help-text {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.field-error,
+.form-errors {
+    color: #c62828;
+    font-size: 12px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid var(--line);
+}
+
+.cancel-btn {
+    padding: 13px 22px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+
+    .form-card {
+        padding: 22px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+}

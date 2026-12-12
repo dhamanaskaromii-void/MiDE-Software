@@ -1,0 +1,272 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#ffffff">
+
+    <title>{{ title }} | MiDE AURA</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/college_form.css' %}">
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a href="/accounts/admin-dashboard/" class="brand">
+        <img src="{% static 'images/mide-logo.webp' %}"
+             alt="MiDE AURA">
+    </a>
+
+    <div class="brand-divider"></div>
+
+    <div class="topbar-label">
+        <span>ADMINISTRATION</span>
+        <strong>College Management</strong>
+    </div>
+
+    <a href="{% url 'college_list' %}" class="back-link">
+        ← Back to Colleges
+    </a>
+
+</header>
+
+
+<main class="page-container">
+
+    <section class="page-heading">
+
+        <div>
+            <span class="eyebrow">COLLEGE MANAGEMENT</span>
+
+            <h1>{{ title }}</h1>
+
+            <p>
+                Add and manage college information
+                in the MiDE AURA database.
+            </p>
+        </div>
+
+    </section>
+
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="notification {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <form method="POST" class="college-form">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="error-box">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+
+        <section class="form-section">
+
+            <div class="section-heading">
+                <span class="section-number">01</span>
+
+                <div>
+                    <h2>Basic Information</h2>
+                    <p>Enter the college's identification details.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                {% for field in form %}
+                    {% if field.name == 'name' or field.name == 'institute_code' or field.name == 'college_type' %}
+
+                        <div class="form-group">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                                {% if field.field.required %}
+                                    <span class="required">*</span>
+                                {% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% for error in field.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="form-section">
+
+            <div class="section-heading">
+                <span class="section-number">02</span>
+
+                <div>
+                    <h2>Location & Address</h2>
+                    <p>Provide the college's location details.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                {% for field in form %}
+                    {% if field.name == 'city' or field.name == 'district' or field.name == 'state' or field.name == 'address' %}
+
+                        <div class="form-group {% if field.name == 'address' %}full-width{% endif %}">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                                {% if field.field.required %}
+                                    <span class="required">*</span>
+                                {% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% for error in field.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="form-section">
+
+            <div class="section-heading">
+                <span class="section-number">03</span>
+
+                <div>
+                    <h2>Contact Information</h2>
+                    <p>Enter official college contact details.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                {% for field in form %}
+                    {% if field.name == 'website' or field.name == 'contact_email' or field.name == 'contact_phone' %}
+
+                        <div class="form-group">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                                {% if field.field.required %}
+                                    <span class="required">*</span>
+                                {% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% for error in field.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="form-section">
+
+            <div class="section-heading">
+                <span class="section-number">04</span>
+
+                <div>
+                    <h2>Additional Details</h2>
+                    <p>Add a short description of the institution.</p>
+                </div>
+            </div>
+
+            {% for field in form %}
+                {% if field.name == 'description' %}
+
+                    <div class="form-group">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+            {% endfor %}
+
+            {% for field in form %}
+                {% if field.name == 'is_active' %}
+
+                    <div class="checkbox-group">
+
+                        {{ field }}
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {% for error in field.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+            {% endfor %}
+
+        </section>
+
+
+        <div class="form-actions">
+
+            <a href="{% url 'college_list' %}" class="cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="submit-btn">
+                Save College →
+            </button>
+
+        </div>
+
+    </form>
+
+</main>
+
+</body>
+</html>

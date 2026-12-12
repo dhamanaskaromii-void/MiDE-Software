@@ -47,5 +47,12 @@ urlpatterns = [
         views.counsellor_dashboard,
         name='counsellor_dashboard'
     ),
+    
+    # Student profile
+    path(
+        'student/profile/',
+        views.student_profile,
+        name='student_profile'
+    ),
 
 ]

@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>College Management | MiDE AURA</title>
+<link rel="stylesheet" href="{% static 'css/college_management.css' %}">
+</head>
+<body>
+<header class="topbar">
+    <a href="/accounts/admin-dashboard/" class="brand" aria-label="MiDE AURA Admin Dashboard">
+        <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA">
+    </a>
+    <div class="brand-divider"></div>
+    <div class="topbar-label"><span>ADMINISTRATION</span><strong>College Management</strong></div>
+    <a href="/accounts/admin-dashboard/" class="back-link">← Admin Dashboard</a>
+</header>
+
+<main class="page-container">
+    <section class="page-heading">
+        <div>
+            <span class="eyebrow">INSTITUTION DIRECTORY</span>
+            <h1>College Management</h1>
+            <p>Manage, review and maintain your college directory.</p>
+        </div>
+        <a href="{% url 'add_college' %}" class="primary-button"><span>＋</span> Add College</a>
+    </section>
+
+    {% if messages %}
+    <section class="messages" aria-label="Notifications">
+        {% for message in messages %}
+        <div class="message" role="status">
+            <span class="message-check">✓</span><span>{{ message }}</span>
+            <button type="button" class="message-close" aria-label="Dismiss notification">×</button>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="summary-grid" aria-label="College summary">
+        <article class="summary-card"><div class="summary-icon total-icon">▤</div><div><p>Total colleges</p><strong id="totalCount">0</strong><small>Listed in directory</small></div></article>
+        <article class="summary-card"><div class="summary-icon active-icon">✓</div><div><p>Active colleges</p><strong id="activeCount">0</strong><small>Currently active</small></div></article>
+        <article class="summary-card"><div class="summary-icon inactive-icon">Ⅱ</div><div><p>Inactive colleges</p><strong id="inactiveCount">0</strong><small>Not currently active</small></div></article>
+    </section>
+
+    <section class="directory-card">
+        <div class="directory-heading">
+            <div><h2>College Directory</h2><p>Search and manage the institutions in your system.</p></div>
+            <span class="directory-count" id="visibleCount">0 colleges</span>
+        </div>
+
+        <div class="toolbar">
+            <label class="search-box" for="collegeSearch">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" id="collegeSearch" placeholder="Search college, code, city or district..." autocomplete="off">
+                <kbd>Ctrl K</kbd>
+            </label>
+            <label class="filter-box" for="statusFilter"><span>Status</span>
+                <select id="statusFilter">
+                    <option value="all">All colleges</option><option value="active">Active</option><option value="inactive">Inactive</option>
+                </select>
+            </label>
+            <button type="button" class="clear-button" id="clearFilters">Clear filters</button>
+        </div>
+
+        <div class="table-scroll">
+            <table>
+                <thead><tr>
+                    <th>COLLEGE NAME</th><th>INSTITUTE CODE</th><th>CITY</th><th>DISTRICT</th><th>STATUS</th><th class="actions-heading">ACTIONS</th>
+                </tr></thead>
+                <tbody id="collegeTableBody">
+                {% for college in colleges %}
+                    <tr class="college-row" data-status="{% if college.is_active %}active{% else %}inactive{% endif %}">
+                        <td><div class="college-name"><span class="college-icon">▤</span><strong>{{ college.name }}</strong></div></td>
+                        <td class="muted">{{ college.institute_code|default:"N/A" }}</td>
+                        <td>{{ college.city }}</td><td>{{ college.district }}</td>
+                        <td>{% if college.is_active %}<span class="status active"><i></i>Active</span>{% else %}<span class="status inactive"><i></i>Inactive</span>{% endif %}</td>
+                        <td class="actions">
+                            <a href="{% url 'edit_college' college.pk %}" class="edit"><span>✎</span> Edit</a>
+                            <a href="{% url 'delete_college' college.pk %}" class="delete" data-delete-college="{{ college.name|escape }}"><span>⌫</span> Delete</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr class="server-empty"><td colspan="6" class="empty-state"><span class="empty-icon">▤</span><strong>No colleges registered yet</strong><p>Add your first college to start building the directory.</p><a href="{% url 'add_college' %}">＋ Add a college</a></td></tr>
+                {% endfor %}
+                    <tr id="noResultsRow" hidden><td colspan="6" class="empty-state"><span class="empty-icon">⌕</span><strong>No matching colleges found</strong><p>Try another search term or clear the filters.</p></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-footer"><span>Showing <b id="shownRows">0</b> of <b id="totalRows">0</b> colleges</span><span><i></i> Directory data</span></div>
+    </section>
+
+    <footer class="page-footer"><span>© 2026 MiDE AURA. All rights reserved.</span><span>Innovate. Develop. Empower.</span></footer>
+</main>
+<script src="{% static 'js/college_management.js' %}"></script>
+</body>
+</html>

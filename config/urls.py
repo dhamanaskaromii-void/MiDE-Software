@@ -32,7 +32,12 @@ urlpatterns = [
     
     path('students/', 
          include('students.urls')
-         )
+         ),
+    
+    path(
+        'colleges/',
+        include('colleges.urls')
+        )
 ]
 
 

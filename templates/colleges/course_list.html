@@ -1,0 +1,262 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#ffffff">
+
+    <title>Course Management | MiDE AURA</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/course_management.css' %}">
+</head>
+
+<body>
+
+    <!-- Top Navigation -->
+
+    <header class="topbar">
+
+        <a href="/accounts/admin-dashboard/" class="brand">
+
+            <img src="{% static 'images/mide-logo.webp' %}"
+                 alt="MiDE AURA Logo">
+
+        </a>
+
+        <div class="topbar-label">
+            <span>ADMINISTRATION</span>
+            <strong>Course Management</strong>
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}" class="back-link">
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+    <!-- Main Content -->
+
+    <main class="container">
+
+        <section class="page-heading">
+
+            <div>
+                <span class="eyebrow">ACADEMIC MANAGEMENT</span>
+
+                <h1>Course Management</h1>
+
+                <p>
+                    Manage courses offered by registered colleges.
+                </p>
+            </div>
+
+            <a href="{% url 'add_course' %}" class="add-btn">
+                + Add New Course
+            </a>
+
+        </section>
+
+
+        <!-- Notifications -->
+
+        {% if messages %}
+
+            <div class="messages">
+
+                {% for message in messages %}
+
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Statistics -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <span>Total Courses</span>
+
+                <h2>{{ total_courses }}</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <span>Active Courses</span>
+
+                <h2>
+                    {% with active_count=0 %}
+                        {{ courses|length }}
+                    {% endwith %}
+                </h2>
+
+            </div>
+
+        </section>
+
+
+        <!-- Course Table -->
+
+        <section class="content-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Registered Courses</h2>
+
+                    <p>
+                        View and manage your institute's course records.
+                    </p>
+                </div>
+
+            </div>
+
+
+            {% if courses %}
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Course</th>
+                                <th>College</th>
+                                <th>Level</th>
+                                <th>Duration</th>
+                                <th>Annual Fees</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for course in courses %}
+
+                                <tr>
+
+                                    <td>
+                                        <strong>{{ course.name }}</strong>
+
+                                        <small>
+                                            {{ course.course_code|default:"No course code" }}
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        {{ course.college.name }}
+                                    </td>
+
+                                    <td>
+                                        {{ course.get_level_display }}
+                                    </td>
+
+                                    <td>
+                                        {{ course.duration_years }} Years
+                                    </td>
+
+                                    <td>
+                                        {% if course.annual_fees %}
+                                            ₹{{ course.annual_fees|floatformat:2 }}
+                                        {% else %}
+                                            Not specified
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+
+                                        {% if course.is_active %}
+
+                                            <span class="status active">
+                                                Active
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="status inactive">
+                                                Inactive
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td class="actions">
+
+                                        <a href="{% url 'edit_course' course.pk %}"
+                                           class="edit-btn">
+                                            Edit
+                                        </a>
+
+                                        <a href="{% url 'delete_course' course.pk %}"
+                                           class="delete-btn">
+                                            Delete
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">📚</div>
+
+                    <h3>No Courses Registered Yet</h3>
+
+                    <p>
+                        Start by adding courses offered by your registered colleges.
+                    </p>
+
+                    <a href="{% url 'add_course' %}" class="add-btn">
+                        Add Your First Course
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+
+    <footer class="footer">
+
+        <p>
+            © 2026 MiDE AURA | Modern Institute and Counselling
+        </p>
+
+    </footer>
+
+</body>
+
+</html>

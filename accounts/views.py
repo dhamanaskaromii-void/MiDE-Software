@@ -1,8 +1,9 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.urls import reverse
 from django.contrib.auth.views import LoginView
 from accounts.decorators import role_required
+from students.models import Student
 
 @login_required
 def profile(request):
@@ -30,9 +31,26 @@ def admin_dashboard(request):
 
 @role_required('STUDENT')
 def student_dashboard(request):
-    return render(request, 'accounts/student_dashboard.html')
+    student = get_object_or_404(
+        Student,
+        user=request.user
+    )
+
+    return render(
+        request,
+        'accounts/student_dashboard.html',
+        {'student': student}
+    )
+
 
 @role_required('COUNSELLOR')
 def counsellor_dashboard(request):
     return render(request, 'accounts/counsellor_dashboard.html')
 
+@login_required
+def student_profile(request):
+    student = Student.objects.get(user=request.user)
+
+    return render(request, 'student_profile.html', {
+        'student': student
+    })
