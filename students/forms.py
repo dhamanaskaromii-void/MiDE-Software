@@ -1,7 +1,7 @@
-
+from colleges.models import Course 
 from django import forms
 from django.contrib.auth import get_user_model
-from .models import Student
+from .models import Student, StudentCoursePreference, StudentCoursePreference
 
 User = get_user_model()
 
@@ -124,3 +124,40 @@ class StudentProfileForm(forms.ModelForm):
 
         return phone
 
+class StudentCoursePreferenceForm(forms.ModelForm):
+
+    class Meta:
+        model = StudentCoursePreference
+
+        fields = [
+            'course',
+            'preference_order',
+        ]
+
+        labels = {
+            'course': 'Select Course',
+            'preference_order': 'Preference Priority',
+        }
+
+        widgets = {
+            'course': forms.Select(
+                attrs={
+                    'class': 'form-control'
+                }
+            ),
+
+            'preference_order': forms.NumberInput(
+                attrs={
+                    'class': 'form-control',
+                    'min': 1,
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['course'].queryset = Course.objects.filter(
+            is_active=True,
+            college__is_active=True
+        ).select_related('college')

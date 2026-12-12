@@ -96,3 +96,36 @@ class Student(models.Model):
 
     def __str__(self):
         return f"{self.student_id} - {self.full_name}"
+
+class StudentCoursePreference(models.Model):
+
+    student = models.ForeignKey(
+        Student,
+        on_delete=models.CASCADE,
+        related_name='course_preferences'
+    )
+
+    course = models.ForeignKey(
+        'colleges.Course',
+        on_delete=models.CASCADE,
+        related_name='student_preferences'
+    )
+
+    preference_order = models.PositiveSmallIntegerField(
+        default=1
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+
+    class Meta:
+        ordering = ['preference_order']
+        unique_together = ('student', 'course')
+
+    def __str__(self):
+        return f"{self.student.full_name} - {self.course.name}"

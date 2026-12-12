@@ -348,7 +348,8 @@ a {
 .profile-identity-text h2 {
     margin: 0 0 7px;
     font-size: clamp(22px, 3vw, 29px);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
 }
 
 .profile-id {
@@ -1073,4 +1074,124 @@ a {
     border-radius: 20px;
     font-size: 12px;
     font-weight: 600;
+}
+
+
+/* ==========================================
+   PROFILE HERO LAYOUT FIX
+   Keeps the existing design and all styles.
+========================================== */
+
+.profile-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    grid-template-areas:
+        "identity completion"
+        "actions completion";
+    align-items: center;
+    column-gap: 28px;
+    row-gap: 22px;
+}
+
+.profile-identity {
+    grid-area: identity;
+    width: 100%;
+    min-width: 0;
+}
+
+.profile-identity-text {
+    min-width: 0;
+}
+
+.profile-identity-text h2 {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-height: 1.2;
+}
+
+.profile-actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+    min-width: 0;
+}
+
+.profile-status {
+    min-width: 180px;
+    max-width: 100%;
+}
+
+.edit-profile-button {
+    white-space: nowrap;
+}
+
+.profile-hero > .profile-completion-section {
+    grid-area: completion;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Tablet: stack the completion card below the student information. */
+@media (max-width: 1050px) {
+    .profile-hero {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "identity"
+            "actions"
+            "completion";
+        row-gap: 20px;
+    }
+
+    .profile-hero > .profile-completion-section {
+        width: 100%;
+    }
+}
+
+/* Mobile: keep all hero content within the screen. */
+@media (max-width: 760px) {
+    .profile-hero {
+        padding: 23px;
+    }
+
+    .profile-actions {
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .profile-status {
+        width: 100%;
+    }
+
+    .edit-profile-button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    .profile-hero {
+        padding: 18px;
+        gap: 17px;
+    }
+
+    .profile-identity {
+        align-items: flex-start;
+        gap: 13px;
+    }
+
+    .profile-identity-text h2 {
+        font-size: 21px;
+    }
+
+    .profile-hero > .profile-completion-section {
+        padding: 18px;
+    }
 }

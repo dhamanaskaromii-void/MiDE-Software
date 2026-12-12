@@ -14,4 +14,10 @@ urlpatterns = [
         views.student_profile,
         name='student_profile'
     ),
+    
+    path(
+        'course-preferences/',
+        views.student_course_preferences,
+        name='student_course_preferences'
+    ),
 ]

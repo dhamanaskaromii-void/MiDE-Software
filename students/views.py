@@ -6,8 +6,8 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 
 from accounts.decorators import role_required
-from .forms import StudentForm, StudentProfileForm
-from .models import Student
+from .forms import StudentForm, StudentProfileForm, StudentCoursePreferenceForm
+from .models import Student, StudentCoursePreference
 
 User = get_user_model()
 
@@ -155,3 +155,68 @@ def student_profile(request):
         }
     )
 
+@login_required
+@role_required('STUDENT')
+def student_course_preferences(request):
+
+    student = get_object_or_404(
+        Student,
+        user=request.user
+    )
+
+    if request.method == 'POST':
+
+        form = StudentCoursePreferenceForm(request.POST)
+
+        if form.is_valid():
+
+            course = form.cleaned_data['course']
+
+            existing_preference = StudentCoursePreference.objects.filter(
+                student=student,
+                course=course
+            ).exists()
+
+            if existing_preference:
+
+                messages.warning(
+                    request,
+                    "You have already selected this course."
+                )
+
+            else:
+
+                preference = form.save(commit=False)
+
+                preference.student = student
+
+                preference.save()
+
+                messages.success(
+                    request,
+                    "Course preference added successfully!"
+                )
+
+                return redirect('student_course_preferences')
+
+    else:
+
+        form = StudentCoursePreferenceForm()
+
+    preferences = StudentCoursePreference.objects.filter(
+        student=student
+    ).select_related(
+        'course',
+        'course__college'
+    )
+
+    context = {
+        'form': form,
+        'preferences': preferences,
+    }
+
+    return render(
+        request,
+        'students/course_preferences.html',
+        context
+    )
