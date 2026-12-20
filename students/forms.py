@@ -8,13 +8,21 @@ User = get_user_model()
 
 class StudentForm(forms.ModelForm):
 
+    create_login = forms.BooleanField(
+        required=False,
+        initial=False,
+        label="Create Student Login Account"
+    )
+
     username = forms.CharField(
         max_length=150,
+        required=False,
         label="Student Username"
     )
 
     password = forms.CharField(
         min_length=8,
+        required=False,
         label="Initial Password",
         widget=forms.PasswordInput()
     )
@@ -45,15 +53,57 @@ class StudentForm(forms.ModelForm):
             ),
         }
 
-    def clean_username(self):
-        username = self.cleaned_data['username']
+    def __init__(self, *args, **kwargs):
 
-        if User.objects.filter(username=username).exists():
-            raise forms.ValidationError(
-                "This username is already taken."
+        self.request_user = kwargs.pop('request_user', None)
+
+        super().__init__(*args, **kwargs)
+
+        self.fields['assigned_counsellor'].queryset = (
+            User.objects.filter(
+                role='COUNSELLOR',
+                is_active=True
             )
+        )
+
+        self.fields['assigned_counsellor'].required = False
+
+        # Counsellors cannot assign students to other counsellors.
+        if self.request_user and self.request_user.role == 'COUNSELLOR':
+            self.fields.pop('assigned_counsellor')
+
+    def clean_username(self):
+
+        username = self.cleaned_data.get('username')
+
+        if self.cleaned_data.get('create_login'):
+
+            if not username:
+                raise forms.ValidationError(
+                    "Username is required when creating a login."
+                )
+
+            if User.objects.filter(username=username).exists():
+                raise forms.ValidationError(
+                    "This username is already taken."
+                )
 
         return username
+
+    def clean(self):
+
+        cleaned_data = super().clean()
+
+        create_login = cleaned_data.get('create_login')
+        password = cleaned_data.get('password')
+
+        if create_login and not password:
+            self.add_error(
+                'password',
+                "Password is required when creating a login."
+            )
+
+        return cleaned_data
 
 
 class StudentProfileForm(forms.ModelForm):

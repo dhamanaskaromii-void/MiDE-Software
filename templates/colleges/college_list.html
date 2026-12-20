@@ -10,12 +10,12 @@
 </head>
 <body>
 <header class="topbar">
-    <a href="/accounts/admin-dashboard/" class="brand" aria-label="MiDE AURA Admin Dashboard">
+    <a href="{% url 'admin_dashboard' %}" class="brand" aria-label="MiDE AURA Admin Dashboard">
         <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA">
     </a>
     <div class="brand-divider"></div>
     <div class="topbar-label"><span>ADMINISTRATION</span><strong>College Management</strong></div>
-    <a href="/accounts/admin-dashboard/" class="back-link">← Admin Dashboard</a>
+    <a href="{% url 'admin_dashboard' %}" class="back-link">← Admin Dashboard</a>
 </header>
 
 <main class="page-container">

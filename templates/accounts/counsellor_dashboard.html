@@ -1,9 +1,649 @@
+{% load static %}
 
-<h1>MiDE AURA - Counsellor Dashboard</h1>
-<h2>Welcome, {{ request.user.username }}</h2>
-<p>You are logged in as Counsellor.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
 
-<form method="POST" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit">Logout</button>
-</form>
+    <title>Counsellor Dashboard | MiDE AURA</title>
+
+    <link rel="stylesheet" href="{% static 'css/counsellor_dashboard.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+
+            <a href="{% url 'counsellor_dashboard' %}" class="brand-link">
+                <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA logo">
+                <span>MiDE <strong>AURA</strong></span>
+            </a>
+
+            <button class="sidebar-close" id="sidebarClose" type="button"
+                    aria-label="Close menu">
+                &times;
+            </button>
+
+        </div>
+
+
+        <div class="sidebar-profile">
+
+            <div class="profile-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <div class="profile-details">
+                <strong>{{ request.user.username }}</strong>
+                <span>Counsellor</span>
+            </div>
+
+            <span class="online-indicator" title="Signed in"></span>
+
+        </div>
+
+
+        <nav class="sidebar-nav" aria-label="Counsellor navigation">
+
+            <p class="nav-heading">MAIN MENU</p>
+
+            <a href="{% url 'counsellor_dashboard' %}"
+               class="nav-link active" aria-current="page">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+
+            <p class="nav-heading">MY WORK</p>
+
+            <a href="{% url 'enquiry_list' %}" class="nav-link">
+                <span class="nav-icon">▤</span>
+                My Enquiries
+            </a>
+
+            <a href="{% url 'add_enquiry' %}" class="nav-link">
+                <span class="nav-icon">＋</span>
+                Register Enquiry
+            </a>
+
+            <a href="{% url 'counselling_list' %}" class="nav-link">
+                <span class="nav-icon">✧</span>
+                My Counselling
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-help">
+                <span class="help-icon">✦</span>
+
+                <div>
+                    <strong>MiDE AURA</strong>
+                    <small>Education intelligence</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+
+                {% csrf_token %}
+
+                <button type="submit" class="logout-button">
+                    <span class="nav-icon">↪</span>
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle" id="menuToggle"
+                        type="button"
+                        aria-label="Open navigation"
+                        aria-controls="sidebar"
+                        aria-expanded="false">
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                </button>
+
+                <div>
+                    <span class="topbar-eyebrow">COUNSELLOR PORTAL</span>
+                    <h1>Dashboard</h1>
+                </div>
+
+            </div>
+
+
+            <div class="topbar-right">
+
+                <div class="current-date">
+                    <span class="date-icon">◷</span>
+                    <span id="currentDateTime">Loading date...</span>
+                </div>
+
+                <div class="topbar-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <div class="page-content">
+
+            <!-- WELCOME SECTION -->
+
+            <section class="welcome-section">
+
+                <div class="welcome-content">
+
+                    <p class="welcome-label">
+                        YOUR COUNSELLING WORKSPACE
+                    </p>
+
+                    <h2>
+                        Welcome back, {{ request.user.username }}
+                        <span class="wave">✦</span>
+                    </h2>
+
+                    <p class="welcome-description">
+                        Stay on top of your assigned enquiries, follow up
+                        with prospective students and help them take the
+                        next step in their education journey.
+                    </p>
+
+                </div>
+
+                <div class="welcome-decoration" aria-hidden="true">
+                    <span class="welcome-star">✦</span>
+                    <span>◌ &nbsp; ◌</span>
+                    <span>✧</span>
+                </div>
+
+            </section>
+
+
+            <!-- MESSAGES -->
+
+            {% if messages %}
+
+            <div class="messages-area" aria-live="polite">
+
+                {% for message in messages %}
+
+                <div class="message-item {{ message.tags }}" role="status">
+
+                    <span>{{ message }}</span>
+
+                    <button type="button"
+                            class="message-close"
+                            aria-label="Dismiss message">
+                        &times;
+                    </button>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- ENQUIRY OVERVIEW -->
+
+            <section class="section-block">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h3>My Enquiry Overview</h3>
+                        <p>A quick snapshot of your assigned enquiries.</p>
+                    </div>
+
+                    <span class="updated-label">
+                        <span></span>
+                        Your activity
+                    </span>
+
+                </div>
+
+
+                <div class="stats-grid" aria-label="Enquiry statistics">
+
+                    <article class="stat-card stat-green">
+
+                        <div class="stat-top">
+                            <span class="stat-icon">▤</span>
+                            <span class="stat-tag">Assigned</span>
+                        </div>
+
+                        <p>My Enquiries</p>
+
+                        <h3 class="count-up"
+                            data-count="{{ total_enquiries|default:0 }}">
+                            {{ total_enquiries|default:0 }}
+                        </h3>
+
+                        <small>Total enquiries assigned to you</small>
+
+                    </article>
+
+
+                    <article class="stat-card stat-orange">
+
+                        <div class="stat-top">
+                            <span class="stat-icon">✧</span>
+                            <span class="stat-tag">New</span>
+                        </div>
+
+                        <p>New Enquiries</p>
+
+                        <h3 class="count-up"
+                            data-count="{{ new_enquiries|default:0 }}">
+                            {{ new_enquiries|default:0 }}
+                        </h3>
+
+                        <small>Waiting for your first follow-up</small>
+
+                    </article>
+
+
+                    <article class="stat-card stat-blue">
+
+                        <div class="stat-top">
+                            <span class="stat-icon">☏</span>
+                            <span class="stat-tag">Follow-up</span>
+                        </div>
+
+                        <p>Contacted</p>
+
+                        <h3 class="count-up"
+                            data-count="{{ contacted_enquiries|default:0 }}">
+                            {{ contacted_enquiries|default:0 }}
+                        </h3>
+
+                        <small>Students you have contacted</small>
+
+                    </article>
+
+
+                    <article class="stat-card stat-teal">
+
+                        <div class="stat-top">
+                            <span class="stat-icon">✓</span>
+                            <span class="stat-tag">Converted</span>
+                        </div>
+
+                        <p>Converted</p>
+
+                        <h3 class="count-up"
+                            data-count="{{ converted_enquiries|default:0 }}">
+                            {{ converted_enquiries|default:0 }}
+                        </h3>
+
+                        <small>Successfully converted enquiries</small>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- COUNSELLING OVERVIEW -->
+
+            <section class="section-block">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h3>My Counselling Overview</h3>
+                        <p>Monitor your sessions and student follow-ups.</p>
+                    </div>
+
+                    <a href="{% url 'counselling_list' %}">
+                        View All Sessions →
+                    </a>
+
+                </div>
+
+
+                <!-- COUNSELLING STATISTICS -->
+
+                <div class="stats-grid">
+
+                    <article class="stat-card stat-green">
+
+                        <div class="stat-top">
+                            <span class="stat-icon">✧</span>
+                            <span class="stat-tag">Sessions</span>
+                        </div>
+
+                        <p>Total Sessions</p>
+
+                        <h3>
+                            {{ total_counselling_sessions|default:0 }}
+                        </h3>
+
+                        <small>All counselling records</small>
+
+                    </article>
+
+
+                    <article class="stat-card stat-blue">
+
+                        <div class="stat-top">
+                            <span class="stat-icon">◷</span>
+                            <span class="stat-tag">Pending</span>
+                        </div>
+
+                        <p>Pending Follow-ups</p>
+
+                        <h3>
+                            {{ pending_follow_up_count|default:0 }}
+                        </h3>
+
+                        <small>Awaiting completion</small>
+
+                    </article>
+
+
+                    <article class="stat-card stat-orange">
+
+                        <div class="stat-top">
+                            <span class="stat-icon">!</span>
+                            <span class="stat-tag">Attention</span>
+                        </div>
+
+                        <p>Overdue Follow-ups</p>
+
+                        <h3>
+                            {{ overdue_follow_up_count|default:0 }}
+                        </h3>
+
+                        <small>Require attention</small>
+
+                    </article>
+
+                </div>
+
+
+                <!-- UPCOMING SESSIONS AND FOLLOW-UPS -->
+
+                <div class="management-grid">
+
+                    <article class="management-card">
+
+                        <div class="management-card-head">
+
+                            <div class="management-icon student-icon">
+                                ✧
+                            </div>
+
+                            <span class="card-arrow">↗</span>
+
+                        </div>
+
+                        <h4>Upcoming Sessions</h4>
+
+                        {% for session in upcoming_sessions %}
+
+                            <p>
+                                <strong>
+                                    {{ session.student.full_name }}
+                                </strong>
+                                <br>
+
+                                {{ session.scheduled_date|date:"d M Y" }}
+
+                                at
+
+                                {{ session.scheduled_time|time:"h:i A" }}
+                            </p>
+
+                            <a href="{% url 'counselling_detail' session.pk %}"
+                               class="management-link">
+
+                                View Session <span>→</span>
+
+                            </a>
+
+                        {% empty %}
+
+                            <p>No upcoming sessions.</p>
+
+                        {% endfor %}
+
+                    </article>
+
+
+                    <article class="management-card">
+
+                        <div class="management-card-head">
+
+                            <div class="management-icon enquiry-icon">
+                                ◷
+                            </div>
+
+                            <span class="card-arrow">↗</span>
+
+                        </div>
+
+                        <h4>Upcoming Follow-ups</h4>
+
+                        {% for session in upcoming_follow_ups %}
+
+                            <p>
+                                <strong>
+                                    {{ session.student.full_name }}
+                                </strong>
+                                <br>
+
+                                {{ session.follow_up_date|date:"d M Y" }}
+                            </p>
+
+                            <a href="{% url 'counselling_detail' session.pk %}"
+                               class="management-link">
+
+                                View Follow-up <span>→</span>
+
+                            </a>
+
+                        {% empty %}
+
+                            <p>No pending upcoming follow-ups.</p>
+
+                        {% endfor %}
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- QUICK ACTIONS -->
+
+            <section class="management-section">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h3>Quick Actions</h3>
+                        <p>Continue with your day-to-day tasks.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="management-grid">
+
+
+                    <article class="management-card">
+
+                        <div class="management-card-head">
+
+                            <div class="management-icon enquiry-icon">
+                                ▤
+                            </div>
+
+                            <span class="card-arrow">↗</span>
+
+                        </div>
+
+                        <h4>My Enquiries</h4>
+
+                        <p>
+                            View your assigned enquiries, update their
+                            progress and manage student follow-ups.
+                        </p>
+
+                        <a href="{% url 'enquiry_list' %}"
+                           class="management-link">
+
+                            View assigned enquiries <span>→</span>
+
+                        </a>
+
+                    </article>
+
+
+                    <article class="management-card">
+
+                        <div class="management-card-head">
+
+                            <div class="management-icon student-icon">
+                                ＋
+                            </div>
+
+                            <span class="card-arrow">↗</span>
+
+                        </div>
+
+                        <h4>Register New Enquiry</h4>
+
+                        <p>
+                            Add a prospective student and record their
+                            course or admission interest.
+                        </p>
+
+                        <a href="{% url 'add_enquiry' %}"
+                           class="management-link">
+
+                            Create new enquiry <span>→</span>
+
+                        </a>
+
+                    </article>
+
+
+                    <article class="management-card">
+
+                        <div class="management-card-head">
+
+                            <div class="management-icon student-icon">
+                                ✧
+                            </div>
+
+                            <span class="card-arrow">↗</span>
+
+                        </div>
+
+                        <h4>My Counselling Sessions</h4>
+
+                        <p>
+                            Schedule sessions, guide assigned students
+                            and maintain counselling records.
+                        </p>
+
+                        <a href="{% url 'counselling_list' %}"
+                           class="management-link">
+
+                            Manage counselling <span>→</span>
+
+                        </a>
+
+                    </article>
+
+
+                </div>
+
+            </section>
+
+
+            <!-- REMINDER -->
+
+            <section class="reminder-panel">
+
+                <div class="reminder-symbol">✦</div>
+
+                <div>
+                    <h3>Every follow-up makes a difference.</h3>
+
+                    <p>
+                        Keep enquiry details up to date and make sure
+                        each prospective student gets timely guidance.
+                    </p>
+                </div>
+
+                <a href="{% url 'enquiry_list' %}" class="reminder-link">
+                    Open my enquiries →
+                </a>
+
+            </section>
+
+
+            <!-- FOOTER -->
+
+            <footer class="dashboard-footer">
+
+                <span>
+                    © {% now "Y" %} MiDE AURA
+                </span>
+
+                <span>
+                    Education intelligence made simpler.
+                </span>
+
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script src="{% static 'js/counsellor_dashboard.js' %}"></script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | MiDE AURA</title>
+    <link rel="stylesheet" href="{% static 'css/student_dashboard.css' %}">
+    <style>
+        .notification-page{max-width:1000px;margin:40px auto;padding:24px}.notification-item{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:12px 0;display:flex;justify-content:space-between;gap:20px}.notification-item.unread{border-left:5px solid #2563eb;background:#f8fbff}.notification-item h3{margin:0 0 8px}.notification-item p{margin:0 0 8px}.notification-meta{font-size:13px;color:#64748b}.notification-actions{display:flex;align-items:center;gap:12px}.notification-actions a,.notification-actions button,.back-link{border:0;border-radius:8px;padding:9px 13px;background:#1d4ed8;color:white;text-decoration:none;cursor:pointer}.notification-empty{padding:30px;background:white;border-radius:12px;text-align:center}
+    </style>
+</head>
+<body>
+<main class="notification-page">
+    <a class="back-link" href="{% url 'student_dashboard' %}">← Dashboard</a>
+    <h1>Notifications</h1>
+    <p>You have {{ unread_count }} unread notification{{ unread_count|pluralize }}.</p>
+    {% if unread_count %}
+    <form method="post" action="{% url 'notifications:mark_all_notifications_read' %}">{% csrf_token %}<button class="back-link" type="submit">Mark all as read</button></form>
+    {% endif %}
+    {% for item in notifications %}
+    <article class="notification-item {% if not item.is_read %}unread{% endif %}">
+        <div><h3>{{ item.title }}</h3><p>{{ item.message }}</p><div class="notification-meta">{{ item.created_at|date:'d M Y, h:i A' }} · {{ item.get_notification_type_display|default:item.notification_type }}</div></div>
+        <div class="notification-actions">
+            {% if item.link %}<a href="{{ item.link }}">Open</a>{% endif %}
+            {% if not item.is_read %}<form method="post" action="{% url 'notifications:mark_notification_read' item.pk %}">{% csrf_token %}<button type="submit">Mark read</button></form>{% endif %}
+        </div>
+    </article>
+    {% empty %}<div class="notification-empty">You're all caught up. New updates will appear here.</div>{% endfor %}
+</main>
+</body>
+</html>

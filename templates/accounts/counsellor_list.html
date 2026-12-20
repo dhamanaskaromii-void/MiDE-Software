@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <title>Counsellor Management | MiDE AURA</title>
+    <link rel="stylesheet" href="{% static 'css/counsellor_management.css' %}">
+</head>
+<body>
+<header class="topbar">
+    <a href="/accounts/admin-dashboard/" class="brand" aria-label="MiDE AURA Admin Dashboard">
+        <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA">
+    </a>
+    <div class="brand-divider"></div>
+    <div class="topbar-label"><span>ADMINISTRATION</span><strong>Counsellor Management</strong></div>
+    <a href="{% url 'admin_dashboard' %}" class="back-link">← Admin Dashboard</a>
+</header>
+
+<main class="page-container">
+    <section class="page-heading">
+        <div>
+            <span class="eyebrow">TEAM DIRECTORY</span>
+            <h1>Counsellor Management</h1>
+            <p>Manage and maintain your institute counsellor accounts.</p>
+        </div>
+        <a href="{% url 'add_counsellor' %}" class="primary-button"><span>＋</span> Add Counsellor</a>
+    </section>
+
+    {% if messages %}
+    <section class="messages" aria-label="Notifications">
+        {% for message in messages %}
+        <div class="message" role="status">
+            <span class="message-check">✓</span><span>{{ message }}</span>
+            <button type="button" class="message-close" aria-label="Dismiss notification">×</button>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="summary-grid" aria-label="Counsellor summary">
+        <article class="summary-card"><div class="summary-icon total-icon">♙</div><div><p>Total counsellors</p><strong id="totalCount">0</strong><small>Listed in directory</small></div></article>
+        <article class="summary-card"><div class="summary-icon active-icon">✓</div><div><p>Active counsellors</p><strong id="activeCount">0</strong><small>Currently active</small></div></article>
+        <article class="summary-card"><div class="summary-icon inactive-icon">Ⅱ</div><div><p>Inactive counsellors</p><strong id="inactiveCount">0</strong><small>Not currently active</small></div></article>
+    </section>
+
+    <section class="directory-card">
+        <div class="directory-heading">
+            <div><h2>Counsellor Directory</h2><p>Search and manage counsellor accounts in your system.</p></div>
+            <span class="directory-count" id="visibleCount">0 counsellors</span>
+        </div>
+
+        <form method="GET" class="toolbar" id="counsellorFilterForm">
+            <label class="search-box" for="counsellorSearch">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" id="counsellorSearch" name="search" placeholder="Search name, username or email..." value="{{ search|default:'' }}" autocomplete="off">
+                <kbd>Ctrl K</kbd>
+            </label>
+            <label class="filter-box" for="statusFilter"><span>Status</span>
+                <select id="statusFilter"><option value="all">All counsellors</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+            </label>
+            <button type="button" class="clear-button" id="clearFilters">Clear filters</button>
+        </form>
+
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>COUNSELLOR</th><th>USERNAME</th><th>EMAIL ADDRESS</th><th>STATUS</th><th class="actions-heading">ACTIONS</th></tr></thead>
+                <tbody id="counsellorTableBody">
+                {% for counsellor in counsellors %}
+                    <tr class="counsellor-row" data-status="{% if counsellor.is_active %}active{% else %}inactive{% endif %}">
+                        <td><div class="counsellor-name"><span class="counsellor-icon">{% if counsellor.first_name %}{{ counsellor.first_name|slice:":1"|upper }}{% else %}{{ counsellor.username|slice:":1"|upper }}{% endif %}</span><div class="person-details"><strong>{{ counsellor.get_full_name|default:counsellor.username }}</strong><small>Institute counsellor</small></div></div></td>
+                        <td class="muted">{{ counsellor.username }}</td>
+                        <td>{{ counsellor.email|default:"—" }}</td>
+                        <td>{% if counsellor.is_active %}<span class="status active"><i></i>Active</span>{% else %}<span class="status inactive"><i></i>Inactive</span>{% endif %}</td>
+                        <td class="actions">
+                            <a href="{% url 'edit_counsellor' counsellor.pk %}" class="edit"><span>✎</span> Edit</a>
+                            <a href="{% url 'reset_counsellor_password' counsellor.pk %}" class="reset"><span>↻</span> Reset Password</a>
+                            <form method="POST" action="{% url 'toggle_counsellor_status' counsellor.pk %}" class="inline-form" data-confirm="Change this counsellor account status?">
+                                {% csrf_token %}
+                                <button type="submit" class="{% if counsellor.is_active %}deactivate{% else %}activate{% endif %}">{% if counsellor.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr class="server-empty"><td colspan="5" class="empty-state"><span class="empty-icon">♙</span><strong>No counsellors registered yet</strong><p>Add a counsellor to start building your team directory.</p><a href="{% url 'add_counsellor' %}">＋ Add a counsellor</a></td></tr>
+                {% endfor %}
+                    <tr id="noResultsRow" hidden><td colspan="5" class="empty-state"><span class="empty-icon">⌕</span><strong>No matching counsellors found</strong><p>Try another search term or clear the filters.</p></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-footer"><span>Showing <b id="shownRows">0</b> of <b id="totalRows">0</b> counsellors</span><span><i></i> Account directory</span></div>
+    </section>
+
+    <footer class="page-footer"><span>© 2026 MiDE AURA. All rights reserved.</span><span>Innovate. Develop. Empower.</span></footer>
+</main>
+<script src="{% static 'js/counsellor_management.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+
+    <title>Session Details | MiDE AURA</title>
+
+    <link rel="stylesheet" href="{% static 'css/counselling_management.css' %}">
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a href="{% if request.user.role == 'COUNSELLOR' %}{% url 'counsellor_dashboard' %}{% else %}{% url 'admin_dashboard' %}{% endif %}"
+       class="brand">
+
+        <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA">
+
+    </a>
+
+    <div class="topbar-label">
+        <span>STUDENT SERVICES</span>
+        <strong>Session Details</strong>
+    </div>
+
+    <a href="{% url 'counselling_list' %}" class="back-link">
+        &larr; Back to Sessions
+    </a>
+
+</header>
+
+
+<main class="container">
+
+    <!-- PAGE HEADING -->
+
+    <section class="page-heading">
+
+        <div>
+            <span class="eyebrow">COUNSELLING RECORD</span>
+
+            <h1>Session Details</h1>
+
+            <p>Complete information about this counselling session.</p>
+        </div>
+
+        <a href="{% url 'edit_counselling_session' session.pk %}"
+           class="add-btn">
+
+            Edit Session
+
+        </a>
+
+    </section>
+
+
+    <!-- SESSION INFORMATION -->
+
+    <section class="content-card detail-card">
+
+        <div class="detail-heading">
+
+            <div>
+                <h2>{{ session.student.full_name }}</h2>
+
+                <p>{{ session.student.student_id }}</p>
+            </div>
+
+            <span class="status {{ session.status|lower }}">
+                {{ session.get_status_display }}
+            </span>
+
+        </div>
+
+
+        <!-- STUDENT AND SESSION DETAILS -->
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <span>Student Email</span>
+
+                <strong>
+                    {{ session.student.email|default:"Not provided" }}
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span>Student Phone</span>
+
+                <strong>
+                    {{ session.student.phone|default:"Not provided" }}
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span>Counsellor</span>
+
+                <strong>
+                    {{ session.counsellor.get_full_name|default:session.counsellor.username }}
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span>Scheduled Date</span>
+
+                <strong>
+                    {{ session.scheduled_date|date:"d F Y" }}
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span>Scheduled Time</span>
+
+                <strong>
+                    {{ session.scheduled_time|time:"h:i A" }}
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span>Duration</span>
+
+                <strong>
+                    {{ session.duration_minutes }} minutes
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span>Session Mode</span>
+
+                <strong>
+                    {{ session.get_mode_display }}
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span>Location</span>
+
+                <strong>
+                    {{ session.location|default:"Not specified" }}
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span>Follow-up Date</span>
+
+                <strong>
+                    {% if session.follow_up_date %}
+                        {{ session.follow_up_date|date:"d F Y" }}
+                    {% else %}
+                        Not scheduled
+                    {% endif %}
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+
+                <span>Follow-up Status</span>
+
+                <strong>
+
+                    {% if session.follow_up_status == 'COMPLETED' %}
+
+                        Completed
+
+                    {% elif session.follow_up_status == 'OVERDUE' %}
+
+                        Overdue
+
+                    {% elif session.follow_up_status == 'PENDING' %}
+
+                        Pending
+
+                    {% else %}
+
+                        Not Scheduled
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- FOLLOW-UP COMPLETION ACTION -->
+
+        {% if session.follow_up_date and not session.follow_up_completed %}
+
+            <div class="detail-section">
+
+                <h3>Follow-up Action</h3>
+
+                <p>
+                    Once the follow-up has been completed, mark it as completed
+                    to update the counselling record.
+                </p>
+
+                <form method="POST"
+                      action="{% url 'complete_follow_up' session.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="add-btn">
+                        Mark Follow-up as Completed
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% elif session.follow_up_completed %}
+
+            <div class="detail-section">
+
+                <h3>Follow-up Completed</h3>
+
+                <p>
+                    This follow-up has already been marked as completed.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- DISCUSSION NOTES -->
+
+        <div class="detail-section">
+
+            <h3>Discussion Notes</h3>
+
+            <p>
+                {{ session.discussion_notes|default:"No discussion notes recorded."|linebreaksbr }}
+            </p>
+
+        </div>
+
+
+        <!-- GUIDANCE PROVIDED -->
+
+        <div class="detail-section">
+
+            <h3>Guidance Provided</h3>
+
+            <p>
+                {{ session.guidance_provided|default:"No guidance recorded."|linebreaksbr }}
+            </p>
+
+        </div>
+
+
+        <!-- SESSION OUTCOME -->
+
+        <div class="detail-section">
+
+            <h3>Session Outcome</h3>
+
+            <p>
+                {{ session.outcome|default:"No outcome recorded."|linebreaksbr }}
+            </p>
+
+        </div>
+
+
+        <!-- RECORD TIMESTAMPS -->
+
+        <div class="detail-footer">
+
+            <small>
+                Created:
+                {{ session.created_at|date:"d M Y, h:i A" }}
+            </small>
+
+            <small>
+                Last Updated:
+                {{ session.updated_at|date:"d M Y, h:i A" }}
+            </small>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="footer">
+
+    &copy; {% now "Y" %} MiDE AURA
+
+</footer>
+
+
+</body>
+</html>

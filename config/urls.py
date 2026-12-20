@@ -18,25 +18,45 @@ from django.contrib import admin
 from django.urls import path, include
 
 urlpatterns = [
-    path('admin/', 
+    path('admin/',
          admin.site.urls
          ),
-    
-    path('', 
+
+    path('',
          include('core.urls')
          ),
-    
-    path('accounts/', 
+
+    path('accounts/',
          include('accounts.urls')
          ),
-    
-    path('students/', 
+
+    path('students/',
          include('students.urls')
          ),
-    
+
     path(
         'colleges/',
         include('colleges.urls')
+        ),
+
+    path(
+        'enquiries/',
+        include('enquiries.urls')
+        ),
+
+    path(
+        'counselling/',
+        include('counselling.urls')
+        ),
+
+    path(
+        'admissions/',
+        include('admissions.urls')
+        ),
+
+    path(
+        'notifications/',
+        include('notifications.urls')
         )
 ]
 

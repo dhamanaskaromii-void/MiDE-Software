@@ -3,39 +3,698 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+
     <title>Register Student | MiDE AURA</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* =================================
+           GLOBAL STYLING
+        ================================= */
+
+        :root {
+            --green: #168a35;
+            --deep: #075222;
+            --soft: #eaf7ed;
+            --pale: #f3faf4;
+            --ink: #1d3023;
+            --muted: #78847b;
+            --line: #e6ede7;
+            --page: #f7faf7;
+            --white: #fff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            background: var(--page);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+
+        /* =================================
+           NAVBAR
+           COPIED FROM COUNSELLING MANAGEMENT
+           DO NOT CHANGE ITS DIMENSIONS
+        ================================= */
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            min-height: 80px;
+            padding: 11px 6.5%;
+            background: rgba(255,255,255,.95);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 3px 14px #19462309;
+            backdrop-filter: blur(12px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+        }
+
+        .brand img {
+            width: 142px;
+            height: 54px;
+            object-fit: contain;
+        }
+
+        .topbar-label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .topbar-label span {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+        }
+
+        .topbar-label strong {
+            font-size: 13px;
+            color: #314536;
+        }
+
+        .back-link {
+            margin-left: auto;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #f7faf7;
+            color: #47604d;
+            font-size: 12px;
+            font-weight: 650;
+            transition: .2s;
+        }
+
+        .back-link:hover {
+            background: var(--soft);
+            color: var(--deep);
+        }
+
+
+        /* =================================
+           MAIN PAGE
+        ================================= */
+
+        .page-container {
+            width: 86%;
+            max-width: 1400px;
+            margin: 38px auto 45px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+            animation: rise .5s both;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .page-heading h1 {
+            margin: 9px 0;
+            color: #203b29;
+            font-size: 32px;
+            letter-spacing: -.7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+
+        /* =================================
+           DJANGO MESSAGES
+        ================================= */
+
+        .messages {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .message {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            color: #246238;
+            background: #edf8ef;
+            border: 1px solid #d6ebda;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
+        .message.error {
+            color: #a52a2a;
+            background: #fff1f0;
+            border-color: #f2ceca;
+        }
+
+        .message-close {
+            margin-left: auto;
+            color: #53745b;
+            background: none;
+            border: 0;
+            font-size: 21px;
+            cursor: pointer;
+        }
+
+
+        /* =================================
+           REGISTRATION CARD
+        ================================= */
+
+        .registration-card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(25, 70, 35, .04);
+            overflow: hidden;
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 23px 28px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .card-heading h2 {
+            color: #263d2d;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .required-note {
+            color: #89958c;
+            font-size: 11px;
+        }
+
+        .registration-form {
+            padding: 26px 28px;
+        }
+
+
+        /* =================================
+           FORM FIELDS
+        ================================= */
+
+        .registration-form p {
+            margin-bottom: 19px;
+        }
+
+        .registration-form label {
+            display: block;
+            margin-bottom: 8px;
+            color: #354b3a;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .registration-form input:not([type="checkbox"]),
+        .registration-form select,
+        .registration-form textarea {
+            display: block;
+            width: 100%;
+            min-height: 44px;
+            padding: 11px 13px;
+            color: var(--ink);
+            background: #fff;
+            border: 1px solid #dfe8e0;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: .2s;
+        }
+
+        .registration-form textarea {
+            min-height: 95px;
+            resize: vertical;
+        }
+
+        .registration-form input:focus,
+        .registration-form select:focus,
+        .registration-form textarea:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(22,138,53,.09);
+        }
+
+        .registration-form input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--green);
+            vertical-align: middle;
+            cursor: pointer;
+        }
+
+        .registration-form ul.errorlist {
+            padding-left: 18px;
+            margin-top: 6px;
+            color: #bd4d4d;
+            font-size: 12px;
+        }
+
+        .registration-form .helptext {
+            display: block;
+            margin-top: 6px;
+            color: #89958c;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+
+        /* =================================
+           LOGIN ACCOUNT NOTE
+        ================================= */
+
+        .login-note {
+            padding: 14px 16px;
+            margin: 8px 0 22px;
+            color: #526b58;
+            background: var(--pale);
+            border: 1px solid #e2eee4;
+            border-left: 3px solid var(--green);
+            border-radius: 7px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .login-note strong {
+            color: var(--deep);
+        }
+
+
+        /* =================================
+           FORM BUTTONS
+        ================================= */
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+        }
+
+        .submit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 19px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--green), #10732b);
+            border: 1px solid var(--green);
+            border-radius: 8px;
+            box-shadow: 0 5px 13px #168a3526;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 19px #168a3538;
+        }
+
+        .cancel-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 17px;
+            color: #647268;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 650;
+            transition: .2s;
+        }
+
+        .cancel-btn:hover {
+            color: var(--deep);
+            background: var(--soft);
+        }
+
+
+        /* =================================
+           FOOTER
+        ================================= */
+
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 20px 7%;
+            color: #8b978e;
+            border-top: 1px solid var(--line);
+            font-size: 11px;
+        }
+
+
+        /* =================================
+           ANIMATION
+        ================================= */
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(13px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        /* =================================
+           RESPONSIVE DESIGN
+
+           Navbar desktop dimensions remain
+           the same as the shared CSS.
+        ================================= */
+
+        @media (max-width: 900px) {
+            .page-container {
+                width: 92%;
+            }
+
+            .topbar {
+                padding-right: 4%;
+                padding-left: 4%;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .topbar {
+                min-height: 70px;
+                gap: 13px;
+                padding: 10px 4%;
+            }
+
+            .brand img {
+                width: 112px;
+                height: 46px;
+            }
+
+            .topbar-label {
+                display: none;
+            }
+
+            .back-link {
+                padding: 9px 11px;
+                font-size: 11px;
+            }
+
+            .page-container {
+                margin-top: 28px;
+            }
+
+            .page-heading h1 {
+                font-size: 26px;
+            }
+
+            .registration-form {
+                padding: 21px 18px;
+            }
+
+            .card-heading {
+                padding: 19px 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-container {
+                width: 92%;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+
+            .card-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 7px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .submit-btn,
+            .cancel-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .page-footer {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
 
-    <main class="about">
-        <h1>Student Registration</h1>
-        <p>Enter the student's personal and academic information.</p>
+    <!-- =================================
+         EXACT COUNSELLING MANAGEMENT NAVBAR
+    ================================= -->
+
+    <header class="topbar">
+
+        <a href="{% url 'admin_dashboard' %}" class="brand">
+            <img
+                src="{% static 'images/mide-logo.webp' %}"
+                alt="MiDE AURA"
+            >
+        </a>
+
+        <div class="topbar-label">
+            <span>STUDENT SERVICES</span>
+            <strong>Student Registration</strong>
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}" class="back-link">
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+    <!-- =================================
+         MAIN CONTENT
+    ================================= -->
+
+    <main class="page-container">
+
+        <section class="page-heading">
+
+            <span class="eyebrow">STUDENT MANAGEMENT</span>
+
+            <h1>Register New Student</h1>
+
+            <p>
+                Add the student's personal and academic information
+                to the MiDE AURA platform.
+            </p>
+
+        </section>
+
+
+        <!-- DJANGO MESSAGES -->
 
         {% if messages %}
-            {% for message in messages %}
-                <p>{{ message }}</p>
-            {% endfor %}
+            <section class="messages" aria-label="Notifications">
+
+                {% for message in messages %}
+
+                    <div class="message {{ message.tags }}" role="status">
+
+                        <span>{{ message }}</span>
+
+                        <button
+                            type="button"
+                            class="message-close"
+                            aria-label="Dismiss message">
+                            ×
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+
+            </section>
         {% endif %}
 
-        <form method="POST">
-            {% csrf_token %}
 
-            {{ form.as_p }}
+        <!-- REGISTRATION FORM -->
 
-            <button type="submit" class="primary-btn">
-                Register Student
-            </button>
-        </form>
+        <section class="registration-card">
 
-        <p>
-            <a href="{% url 'home' %}">Back to Homepage</a>
-        </p>
+            <div class="card-heading">
+
+                <h2>Student Information</h2>
+
+                <span class="required-note">
+                    * Required fields
+                </span>
+
+            </div>
+
+
+            <form method="POST" class="registration-form">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+
+                <div class="login-note">
+
+                    <strong>Student Login Account</strong><br>
+
+                    Enable the login account option to create
+                    username and password credentials for the student.
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button type="submit" class="submit-btn">
+                        Register Student →
+                    </button>
+
+                    <a href="{% url 'admin_dashboard' %}" class="cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
     </main>
+
+
+    <!-- =================================
+         FOOTER
+    ================================= -->
+
+    <footer class="page-footer">
+
+        <span>© {% now "Y" %} MiDE AURA. All rights reserved.</span>
+
+        <span>Innovate. Develop. Empower.</span>
+
+    </footer>
+
+
+    <!-- =================================
+         JAVASCRIPT
+    ================================= -->
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            /* Conditional login fields */
+
+            const checkbox = document.getElementById('id_create_login');
+            const username = document.getElementById('id_username');
+            const password = document.getElementById('id_password');
+            const loginNote = document.querySelector('.login-note');
+
+            function toggleLoginFields() {
+
+                if (!checkbox) {
+                    if (loginNote) {
+                        loginNote.style.display = 'none';
+                    }
+                    return;
+                }
+
+                const enabled = checkbox.checked;
+
+                if (username && username.closest('p')) {
+                    username.closest('p').style.display =
+                        enabled ? '' : 'none';
+                }
+
+                if (password && password.closest('p')) {
+                    password.closest('p').style.display =
+                        enabled ? '' : 'none';
+                }
+
+                if (loginNote) {
+                    loginNote.style.display =
+                        enabled ? '' : 'none';
+                }
+            }
+
+            if (checkbox) {
+                checkbox.addEventListener('change', toggleLoginFields);
+                toggleLoginFields();
+            } else if (loginNote) {
+                loginNote.style.display = 'none';
+            }
+
+
+            /* Dismiss Django messages */
+
+            document.querySelectorAll('.message-close').forEach(function (button) {
+
+                button.addEventListener('click', function () {
+                    button.closest('.message').remove();
+                });
+
+            });
+
+        });
+
+    </script>
 
 </body>
 </html>

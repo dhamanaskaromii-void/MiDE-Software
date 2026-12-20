@@ -44,6 +44,10 @@ INSTALLED_APPS = [
     "students",
     "colleges",
     "recommendations",
+    "enquiries",
+    "counselling",
+    "admissions",
+    "notifications",
 ]
 
 MIDDLEWARE = [

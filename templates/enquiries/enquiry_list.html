@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <title>Enquiry Management | MiDE AURA</title>
+    <link rel="stylesheet" href="{% static 'css/enquiry_management.css' %}">
+</head>
+<body>
+<header class="topbar">
+
+    {% if request.user.role == 'ADMIN' %}
+        <a href="{% url 'admin_dashboard' %}" class="brand"
+           aria-label="MiDE AURA Admin Dashboard">
+    {% elif request.user.role == 'COUNSELLOR' %}
+        <a href="{% url 'counsellor_dashboard' %}" class="brand"
+           aria-label="MiDE AURA Counsellor Dashboard">
+    {% endif %}
+
+        <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA">
+    </a>
+
+    <div class="brand-divider"></div>
+
+    <div class="topbar-label">
+        <span>ADMINISTRATION</span>
+        <strong>Enquiry Management</strong>
+    </div>
+
+    {% if request.user.role == 'ADMIN' %}
+        <a href="{% url 'admin_dashboard' %}" class="back-link">
+            ← Admin Dashboard
+        </a>
+    {% elif request.user.role == 'COUNSELLOR' %}
+        <a href="{% url 'counsellor_dashboard' %}" class="back-link">
+            ← Counsellor Dashboard
+        </a>
+    {% endif %}
+
+</header>
+
+<main class="page-container">
+    <section class="page-heading">
+        <div>
+            <span class="eyebrow">STUDENT ENQUIRY DIRECTORY</span>
+            <h1>Enquiry Management</h1>
+            <p>Manage, review and track prospective students.</p>
+        </div>
+        <a href="{% url 'add_enquiry' %}" class="primary-button"><span>＋</span> Add Enquiry</a>
+    </section>
+
+    {% if messages %}
+    <section class="messages" aria-label="Notifications">
+        {% for message in messages %}
+        <div class="message" role="status">
+            <span class="message-check">✓</span>
+            <span>{{ message }}</span>
+            <button type="button" class="message-close" aria-label="Dismiss notification">×</button>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="summary-grid" aria-label="Enquiry summary">
+        <article class="summary-card">
+            <div class="summary-icon total-icon">▤</div>
+            <div><p>Total enquiries</p><strong id="totalCount">{{ total_enquiries|default:0 }}</strong><small>In the enquiry list</small></div>
+        </article>
+        <article class="summary-card">
+            <div class="summary-icon active-icon">✉</div>
+            <div><p>New enquiries</p><strong id="newCount">{{ new_enquiries|default:0 }}</strong><small>Awaiting follow-up</small></div>
+        </article>
+        <article class="summary-card">
+            <div class="summary-icon inactive-icon">✓</div>
+            <div><p>Converted enquiries</p><strong id="convertedCount">{{ converted_enquiries|default:0 }}</strong><small>Registered as students</small></div>
+        </article>
+    </section>
+
+    <section class="directory-card">
+        <div class="directory-heading">
+            <div>
+                <h2>Enquiry Directory</h2>
+                <p>Search and manage prospective students in your system.</p>
+            </div>
+            <span class="directory-count" id="visibleCount">{{ enquiries|length }} enquiries</span>
+        </div>
+
+        <form method="GET" class="toolbar" id="enquiryFilterForm">
+            <label class="search-box" for="enquirySearch">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" id="enquirySearch" name="search"
+                       placeholder="Search name, phone or email..."
+                       value="{{ search|default:'' }}" autocomplete="off">
+                <kbd>Ctrl K</kbd>
+            </label>
+            <label class="filter-box" for="statusFilter">
+                <span>Status</span>
+                <select name="status" id="statusFilter">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="search-submit">Search</button>
+            <a href="{% url 'enquiry_list' %}" class="clear-button">Clear filters</a>
+        </form>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>STUDENT</th>
+                        <th>CONTACT</th>
+                        <th>PREFERRED COURSE</th>
+                        <th>ASSIGNED COUNSELLOR</th>
+                        <th>STATUS</th>
+                        <th class="actions-heading">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="enquiryTableBody">
+                {% for enquiry in enquiries %}
+                    <tr class="enquiry-row" data-status="{{ enquiry.status|default:''|lower }}">
+                        <td>
+                            <div class="college-name">
+                                <span class="college-icon student-icon">{{ enquiry.full_name|default:"?"|slice:":1"|upper }}</span>
+                                <div class="student-details">
+                                    <strong>{{ enquiry.full_name }}</strong>
+                                    <small>{{ enquiry.city|default:"City not provided" }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="contact-details">
+                                <span>{{ enquiry.phone }}</span>
+                                <small>{{ enquiry.email|default:"Email not provided" }}</small>
+                            </div>
+                        </td>
+                        <td>{% if enquiry.preferred_course %}{{ enquiry.preferred_course.name }}{% else %}<span class="muted">Not specified</span>{% endif %}</td>
+                        <td>{% if enquiry.assigned_to %}{{ enquiry.assigned_to.username }}{% else %}<span class="muted">Unassigned</span>{% endif %}</td>
+                        <td>
+                            <span class="status status-dynamic" data-status-label="{{ enquiry.get_status_display|default:enquiry.status }}">
+                                <i></i>{{ enquiry.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="actions">
+                            {% if enquiry.status != 'CONVERTED' %}
+                                <a href="{% url 'edit_enquiry' enquiry.id %}" class="edit"><span>✎</span> Edit</a>
+                                <form method="POST" action="{% url 'delete_enquiry' enquiry.id %}" class="inline-form" data-confirm="Delete this enquiry?">
+                                    {% csrf_token %}
+                                    <button type="submit" class="delete"><span>⌫</span> Delete</button>
+                                </form>
+                                {% if enquiry.status != 'NOT_INTERESTED' %}
+                                <form method="POST" action="{% url 'convert_enquiry' enquiry.id %}" class="inline-form" data-confirm="Convert this enquiry into a student record?">
+                                    {% csrf_token %}
+                                    <button type="submit" class="convert"><span>✓</span> Convert</button>
+                                </form>
+                                {% endif %}
+                            {% else %}
+    {% if enquiry.converted_student %}
+        <span class="student-id">
+            Student ID: {{ enquiry.converted_student.student_id }}
+        </span>
+
+        <a href="{% url 'add_counselling_session' %}?student={{ enquiry.converted_student.id }}"
+           class="edit">
+            <span>＋</span> Schedule Counselling
+        </a>
+    {% else %}
+        <span class="student-id">Student record unavailable</span>
+    {% endif %}
+{% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr class="server-empty">
+                        <td colspan="6" class="empty-state">
+                            <span class="empty-icon">▤</span>
+                            <strong>No enquiries found</strong>
+                            <p>Add a new enquiry to start building your prospective student directory.</p>
+                            <a href="{% url 'add_enquiry' %}">＋ Add an enquiry</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                    <tr id="noResultsRow" hidden>
+                        <td colspan="6" class="empty-state">
+                            <span class="empty-icon">⌕</span>
+                            <strong>No matching enquiries found</strong>
+                            <p>Try another search term or clear the filters.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-footer">
+            <span>Showing <b id="shownRows">{{ enquiries|length }}</b> of <b id="totalRows">{{ enquiries|length }}</b> enquiries</span>
+            <span><i></i> Enquiry records</span>
+        </div>
+    </section>
+
+    <footer class="page-footer">
+        <span>© 2026 MiDE AURA. All rights reserved.</span>
+        <span>Innovate. Develop. Empower.</span>
+    </footer>
+</main>
+<script src="{% static 'js/enquiry_management.js' %}"></script>
+</body>
+</html>

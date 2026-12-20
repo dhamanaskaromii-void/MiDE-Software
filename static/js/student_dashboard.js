@@ -1,85 +1,110 @@
+
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Personalised greeting
-    const welcomeTime = document.getElementById("welcomeTime");
-
-    if (welcomeTime) {
-        const hour = new Date().getHours();
-
-        if (hour < 12) {
-            welcomeTime.textContent = "GOOD MORNING";
-        } else if (hour < 17) {
-            welcomeTime.textContent = "GOOD AFTERNOON";
-        } else {
-            welcomeTime.textContent = "GOOD EVENING";
-        }
-    }
-
-    // Highlight the current sidebar destination
-    const currentPath = window.location.pathname.replace(/\/+$/, "");
-
-    document.querySelectorAll(".sidebar-link").forEach(function (link) {
-        const linkPath = new URL(link.href, window.location.origin)
-            .pathname.replace(/\/+$/, "");
-
-        const isCurrentPage = linkPath === currentPath;
-        link.classList.toggle("active", isCurrentPage);
-
-        if (isCurrentPage) {
-            link.setAttribute("aria-current", "page");
-        } else {
-            link.removeAttribute("aria-current");
-        }
-    });
-
-    // Mobile sidebar controls
     const sidebar = document.getElementById("sidebar");
     const menuToggle = document.getElementById("menuToggle");
     const sidebarOverlay = document.getElementById("sidebarOverlay");
 
-    if (!sidebar || !menuToggle || !sidebarOverlay) {
-        return;
-    }
-
+    // OPEN SIDEBAR
     function openSidebar() {
-        sidebar.classList.add("is-open");
-        sidebarOverlay.classList.add("is-visible");
+
+        if (!sidebar || !menuToggle || !sidebarOverlay) return;
+
+        sidebar.classList.add("open");
+        sidebarOverlay.classList.add("show");
+
+        document.body.classList.add("menu-open");
+
         menuToggle.setAttribute("aria-expanded", "true");
-        menuToggle.setAttribute("aria-label", "Close navigation menu");
-        document.body.style.overflow = "hidden";
+        menuToggle.setAttribute(
+            "aria-label",
+            "Close navigation menu"
+        );
     }
 
+
+    // CLOSE SIDEBAR
     function closeSidebar() {
-        sidebar.classList.remove("is-open");
-        sidebarOverlay.classList.remove("is-visible");
+
+        if (!sidebar || !menuToggle || !sidebarOverlay) return;
+
+        sidebar.classList.remove("open");
+        sidebarOverlay.classList.remove("show");
+
+        document.body.classList.remove("menu-open");
+
         menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.setAttribute("aria-label", "Open navigation menu");
-        document.body.style.overflow = "";
+        menuToggle.setAttribute(
+            "aria-label",
+            "Open navigation menu"
+        );
     }
 
-    menuToggle.addEventListener("click", function () {
-        if (sidebar.classList.contains("is-open")) {
-            closeSidebar();
-        } else {
-            openSidebar();
-        }
-    });
 
-    sidebarOverlay.addEventListener("click", closeSidebar);
+    // MOBILE MENU TOGGLE
+    if (menuToggle && sidebar && sidebarOverlay) {
 
-    sidebar.querySelectorAll(".sidebar-link").forEach(function (link) {
-        link.addEventListener("click", closeSidebar);
-    });
+        menuToggle.addEventListener("click", function () {
 
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            closeSidebar();
-        }
-    });
+            const isOpen = sidebar.classList.contains("open");
 
-    window.addEventListener("resize", function () {
-        if (window.innerWidth > 760) {
-            closeSidebar();
-        }
-    });
+            if (isOpen) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+
+        });
+
+
+        // CLOSE WHEN CLICKING OUTSIDE SIDEBAR
+        sidebarOverlay.addEventListener("click", closeSidebar);
+
+
+        // CLOSE AFTER CLICKING NAVIGATION LINKS
+        sidebar.querySelectorAll(".nav-link").forEach(function (link) {
+
+            link.addEventListener("click", closeSidebar);
+
+        });
+
+
+        // CLOSE USING ESCAPE KEY
+        document.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+                closeSidebar();
+            }
+
+        });
+
+
+        // CLOSE MENU ON DESKTOP RESIZE
+        window.addEventListener("resize", function () {
+
+            if (window.innerWidth > 760) {
+                closeSidebar();
+            }
+
+        });
+
+    }
+
+
+    // CURRENT DATE
+    const dateElement = document.getElementById("currentDate");
+
+    if (dateElement) {
+
+        const today = new Date();
+
+        dateElement.textContent = new Intl.DateTimeFormat("en-IN", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }).format(today);
+
+    }
+
 });

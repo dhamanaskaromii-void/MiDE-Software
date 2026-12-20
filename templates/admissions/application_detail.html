@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Application Details | MiDE AURA</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        .row {
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .label {
+            color: #6b7280;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .value {
+            font-weight: bold;
+        }
+
+        .button {
+            display: inline-block;
+            background: #3157c8;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Admission Application</h1>
+
+    <h3>{{ application.application_id }}</h3>
+
+    <div class="row">
+        <span class="label">Student</span>
+        <span class="value">{{ application.student.full_name }}</span>
+    </div>
+
+    <div class="row">
+        <span class="label">College</span>
+        <span class="value">{{ application.course.college.name }}</span>
+    </div>
+
+    <div class="row">
+        <span class="label">Course</span>
+        <span class="value">{{ application.course.name }}</span>
+    </div>
+
+    <div class="row">
+        <span class="label">Academic Year</span>
+        <span class="value">{{ application.academic_year }}</span>
+    </div>
+
+    <div class="row">
+        <span class="label">Application Date</span>
+        <span class="value">{{ application.application_date }}</span>
+    </div>
+
+    <div class="row">
+        <span class="label">Current Status</span>
+        <span class="value">{{ application.get_status_display }}</span>
+    </div>
+
+    <div class="row">
+        <span class="label">Remarks</span>
+        <span class="value">{{ application.remarks|default:"No remarks available." }}</span>
+    </div>
+
+    {% if request.user.role == 'ADMIN' or request.user.role == 'COUNSELLOR' %}
+        <a href="{% url 'application_update' application.pk %}" class="button">
+            Update Application
+        </a>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'application_list' %}">
+            Back to Applications
+        </a>
+    </p>
+
+</div>
+
+</body>
+</html>

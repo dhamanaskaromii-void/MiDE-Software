@@ -1,0 +1,182 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counselling Management | MiDE AURA</title>
+    <link rel="stylesheet" href="{% static 'css/counselling_management.css' %}">
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="{% url 'admin_dashboard' %}" class="brand">
+        <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA">
+    </a>
+
+    <div class="topbar-label">
+        <span>STUDENT SERVICES</span>
+        <strong>Counselling Management</strong>
+    </div>
+
+    {% if request.user.role == 'COUNSELLOR' %}
+        <a href="{% url 'counsellor_dashboard' %}" class="back-link">← Dashboard</a>
+    {% else %}
+        <a href="{% url 'admin_dashboard' %}" class="back-link">← Dashboard</a>
+    {% endif %}
+</header>
+
+<main class="container">
+
+    <section class="page-heading">
+        <div>
+            <span class="eyebrow">STUDENT GUIDANCE</span>
+            <h1>Counselling Sessions</h1>
+            <p>Schedule, monitor and manage student counselling sessions.</p>
+        </div>
+
+        <a href="{% url 'add_counselling_session' %}" class="add-btn">
+            + Schedule Session
+        </a>
+    </section>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <span>Sessions Displayed</span>
+            <h2>{{ sessions|length }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Session Management</span>
+            <h2>Active</h2>
+        </div>
+    </section>
+
+    <section class="content-card">
+
+        <div class="section-heading">
+            <h2>All Counselling Sessions</h2>
+            <p>Search sessions or filter them by their current status.</p>
+        </div>
+
+        <form method="GET" class="filter-form">
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="Search student, ID, phone or counsellor..."
+            >
+
+            <select name="status">
+                <option value="">All Statuses</option>
+
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="filter-btn">Search</button>
+            <a href="{% url 'counselling_list' %}" class="reset-btn">Reset</a>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Counsellor</th>
+                        <th>Date & Time</th>
+                        <th>Mode</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for session in sessions %}
+                    <tr>
+
+                        <td>
+                            <strong>{{ session.student.full_name }}</strong>
+                            <small>{{ session.student.student_id }}</small>
+                        </td>
+
+                        <td>
+                            {{ session.counsellor.get_full_name|default:session.counsellor.username }}
+                        </td>
+
+                        <td>
+                            <strong>{{ session.scheduled_date|date:"d M Y" }}</strong>
+                            <small>{{ session.scheduled_time|time:"h:i A" }}</small>
+                        </td>
+
+                        <td>
+                            {{ session.get_mode_display }}
+                        </td>
+
+                        <td>
+                            <span class="status {{ session.status|lower }}">
+                                {{ session.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="actions">
+                                <a href="{% url 'counselling_detail' session.pk %}"
+                                   class="view-btn">View</a>
+
+                                <a href="{% url 'edit_counselling_session' session.pk %}"
+                                   class="edit-btn">Edit</a>
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-icon">📋</div>
+                                <h3>No counselling sessions found</h3>
+                                <p>Schedule a counselling session to get started.</p>
+                                <a href="{% url 'add_counselling_session' %}"
+                                   class="add-btn">Schedule First Session</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    © {% now "Y" %} MiDE AURA | Online Admission & College Counselling Management System
+</footer>
+
+</body>
+</html>

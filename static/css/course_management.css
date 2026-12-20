@@ -9,63 +9,103 @@
     --muted: #78847b;
     --line: #e6ede7;
     --page: #f7faf7;
-    --white: #ffffff;
+    --white: #fff
 }
 
 * {
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
+    box-sizing: border-box
+}
+
+html {
+    scroll-behavior: smooth
 }
 
 body {
     min-height: 100vh;
     font-family: "Segoe UI", Arial, sans-serif;
     color: var(--ink);
-    background: var(--page);
+    background: var(--page)
 }
 
-/* Topbar */
+a {
+    color: inherit;
+    text-decoration: none
+}
 
 .topbar {
-    min-height: 76px;
-    padding: 12px 7%;
-    background: var(--white);
-    border-bottom: 1px solid var(--line);
-
+    position: sticky;
+    top: 0;
+    z-index: 50;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+    gap: 22px;
+    min-height: 80px;
+    padding: 11px 6.5%;
+    background: rgba(255, 255, 255, .95);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 3px 14px #19462309;
+    backdrop-filter: blur(12px)
+}
+
+.brand {
+    display: flex;
+    align-items: center
 }
 
 .brand img {
-    width: 145px;
-    max-height: 55px;
+    width: 142px;
+    height: 54px;
     object-fit: contain;
+    transition: transform .25s
+}
+
+.brand:hover img {
+    transform: scale(1.04)
+}
+
+.brand-divider {
+    width: 1px;
+    height: 36px;
+    background: var(--line)
 }
 
 .topbar-label {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 4px
 }
 
-.topbar-label span {
+.topbar-label span,
+.eyebrow {
     color: var(--green);
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.3px
 }
 
 .topbar-label strong {
-    font-size: 17px;
+    font-size: 13px;
+    color: #314536
 }
 
 .back-link {
-    text-decoration: none;
+    margin-left: auto;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f7faf7;
+    color: #47604d;
+    font-size: 12px;
+    font-weight: 650;
+    transition: .2s
+}
+
+.back-link:hover {
+    background: var(--soft);
     color: var(--deep);
-    font-weight: 600;
+    transform: translateY(-2px)
 }
 
 /* Main Container */

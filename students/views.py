@@ -17,20 +17,36 @@ User = get_user_model()
 def register_student(request):
 
     if request.method == 'POST':
-        form = StudentForm(request.POST)
+
+        form = StudentForm(
+            request.POST,
+            request_user=request.user
+        )
 
         if form.is_valid():
 
             with transaction.atomic():
 
-                user = User.objects.create_user(
-                    username=form.cleaned_data['username'],
-                    password=form.cleaned_data['password'],
-                    role='STUDENT'
-                )
-
                 student = form.save(commit=False)
-                student.user = user
+
+                # Automatic counsellor assignment.
+                if request.user.role == 'COUNSELLOR':
+                    student.assigned_counsellor = request.user
+
+                # Optional student login creation.
+                if form.cleaned_data['create_login']:
+
+                    user = User.objects.create_user(
+                        username=form.cleaned_data['username'],
+                        password=form.cleaned_data['password'],
+                        role='STUDENT'
+                    )
+
+                    student.user = user
+
+                else:
+                    student.user = None
+
                 student.save()
 
             messages.success(
@@ -41,7 +57,10 @@ def register_student(request):
             return redirect('register_student')
 
     else:
-        form = StudentForm()
+
+        form = StudentForm(
+            request_user=request.user
+        )
 
     return render(
         request,
@@ -59,8 +78,8 @@ def student_profile(request):
         Student,
         user=request.user
     )
-    
-    
+
+
     # Calculate student profile completion
 
     profile_fields = [
@@ -92,8 +111,8 @@ def student_profile(request):
     profile_completion = round(
         (completed_fields / total_fields) * 100
     )
-    
-    
+
+
     # Identify missing profile information
 
     field_labels = {
@@ -220,3 +239,67 @@ def student_course_preferences(request):
         'students/course_preferences.html',
         context
     )
+
+@login_required
+@role_required('STUDENT')
+def edit_course_preference(request, pk):
+    student = get_object_or_404(Student, user=request.user)
+
+    preference = get_object_or_404(
+        StudentCoursePreference,
+        pk=pk,
+        student=student
+    )
+
+    if request.method == 'POST':
+        form = StudentCoursePreferenceForm(
+            request.POST,
+            instance=preference
+        )
+
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                "Course preference updated successfully!"
+            )
+            return redirect('student_course_preferences')
+
+    else:
+        form = StudentCoursePreferenceForm(instance=preference)
+
+    return render(
+        request,
+        'students/edit_course_preference.html',
+        {
+            'form': form,
+            'preference': preference
+        }
+    )
+
+@login_required
+@role_required('STUDENT')
+def delete_course_preference(request, pk):
+
+    if request.method != 'POST':
+        return redirect('student_course_preferences')
+
+    student = get_object_or_404(
+        Student,
+        user=request.user
+    )
+
+    preference = get_object_or_404(
+        StudentCoursePreference,
+        pk=pk,
+        student=student
+    )
+
+    preference.delete()
+
+    messages.success(
+        request,
+        "Course preference deleted successfully!"
+    )
+
+    return redirect('student_course_preferences')

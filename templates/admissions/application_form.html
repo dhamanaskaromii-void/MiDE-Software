@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ page_title }} | MiDE AURA</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            padding: 30px;
+        }
+
+        .form-container {
+            max-width: 650px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 17px 0 7px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #dce0e8;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 22px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #3157c8;
+            color: white;
+            cursor: pointer;
+        }
+
+        .errorlist {
+            color: #c62828;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="form-container">
+
+    <h1>{{ page_title }}</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {{ field }}
+
+            {% if field.help_text %}
+                <small>{{ field.help_text }}</small>
+            {% endif %}
+
+            {{ field.errors }}
+
+        {% endfor %}
+
+        <button type="submit">Save Application</button>
+
+    </form>
+
+    <p>
+        <a href="{% url 'application_list' %}">
+            Back to Applications
+        </a>
+    </p>
+
+</div>
+
+</body>
+</html>

@@ -39,6 +39,18 @@ class Student(models.Model):
         related_name='student_profile'
     )
 
+    assigned_counsellor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_students',
+        limit_choices_to={
+            'role': 'COUNSELLOR',
+            'is_active': True
+        }
+    )
+
     full_name = models.CharField(max_length=150)
     email = models.EmailField(blank=True)
     phone = models.CharField(max_length=15)

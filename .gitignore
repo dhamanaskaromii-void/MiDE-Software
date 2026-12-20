@@ -33,3 +33,19 @@ Thumbs.db
 .coverage
 htmlcov/
 .pytest_cache/
+
+@'
+
+# Local database backups
+*_backup*.sqlite3
+
+# Temporary project audit files
+*_audit*.txt
+project_audit.txt
+test_audit.txt
+'@ | Add-Content .gitignore
+# Local database backups
+*_backup*.sqlite3
+
+# Temporary project audit files
+*_audit*.txt

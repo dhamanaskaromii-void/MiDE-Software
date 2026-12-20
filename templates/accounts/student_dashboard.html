@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="MiDE AURA Student Dashboard">
     <title>Student Dashboard | MiDE AURA</title>
     <link rel="stylesheet" href="{% static 'css/student_dashboard.css' %}">
 </head>
@@ -18,56 +19,66 @@
     <!-- FIXED SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
-        <a href="{% url 'student_dashboard' %}" class="dashboard-brand">
+        <a href="{% url 'student_dashboard' %}"
+           class="brand"
+           aria-label="MiDE AURA Student Dashboard">
             <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA Logo">
         </a>
 
-        <p class="sidebar-label">STUDENT MENU</p>
+        <div class="sidebar-label">STUDENT MENU</div>
 
         <nav class="sidebar-nav" aria-label="Student navigation">
-            <a href="{% url 'student_dashboard' %}" class="sidebar-link">
-                <span>▦</span>
+
+            <a href="{% url 'student_dashboard' %}"
+               class="nav-link active"
+               aria-current="page">
+                <span class="nav-icon">▦</span>
                 <span>Dashboard</span>
             </a>
 
-            <a href="{% url 'student_profile' %}" class="sidebar-link">
-                <span>♙</span>
+            <a href="{% url 'student_profile' %}" class="nav-link">
+                <span class="nav-icon">♙</span>
                 <span>My Profile</span>
             </a>
 
-            <a href="/student/colleges/" class="sidebar-link">
-                <span>⌂</span>
+            <a href="/student/colleges/" class="nav-link">
+                <span class="nav-icon">⌂</span>
                 <span>College Explorer</span>
             </a>
 
-            <a href="/student/career-guidance/" class="sidebar-link">
-                <span>◎</span>
+            <a href="/student/career-guidance/" class="nav-link">
+                <span class="nav-icon">◎</span>
                 <span>Career Guidance</span>
             </a>
+
+            <a href="{% url 'notifications:notification_list' %}" class="sidebar-link">
+    <span>🔔</span>
+    <span>Notifications</span>
+
+    {% if unread_notification_count %}
+        <span class="notification-badge">
+            {{ unread_notification_count }}
+        </span>
+    {% endif %}
+</a>
+
         </nav>
 
         <div class="sidebar-bottom">
 
-            <div class="sidebar-support">
-                <span class="support-icon">✦</span>
-                <div>
-                    <strong>Your future, your direction.</strong>
-                    <small>Keep exploring your possibilities.</small>
-                </div>
+            <div class="sidebar-note">
+                <span class="note-mark">✦</span>
+                <p>Making better education decisions, one student at a time.</p>
             </div>
 
-            <form method="POST" action="{% url 'logout' %}">
+            <form method="POST" action="{% url 'logout' %}" class="sidebar-logout-form">
                 {% csrf_token %}
                 <button type="submit" class="logout-button">
                     <span class="logout-icon">↪</span>
-                    <span>Sign out</span>
+                    <span>Logout</span>
                 </button>
             </form>
 
-            <div class="sidebar-brand-footer">
-                <strong>MiDE AURA</strong>
-                <small>Innovate. Develop. Empower.</small>
-            </div>
         </div>
     </aside>
 
@@ -75,161 +86,300 @@
     <main class="main-content">
 
         <header class="topbar">
-            <button class="menu-toggle"
-                    id="menuToggle"
-                    type="button"
-                    aria-label="Open navigation menu"
-                    aria-controls="sidebar"
-                    aria-expanded="false">
-                <span class="menu-icon">☰</span>
-            </button>
 
-            <div>
-                <h2>Student Dashboard</h2>
-                <p>Your education journey starts here.</p>
+            <div class="topbar-left">
+
+                <button class="menu-toggle"
+                        id="menuToggle"
+                        type="button"
+                        aria-label="Open navigation menu"
+                        aria-controls="sidebar"
+                        aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <div>
+                    <p class="topbar-eyebrow">STUDENT PORTAL</p>
+                    <h1 class="topbar-title">Student Dashboard</h1>
+                </div>
+
             </div>
 
             <div class="topbar-right">
-                <span class="student-tag">Student Portal</span>
-                <div class="student-avatar">
+                <a href="{% url 'notifications:notification_list' %}"
+   class="notification-bell"
+   title="Notifications">
+    🔔
+
+    {% if unread_notification_count %}
+        <span>{{ unread_notification_count }}</span>
+    {% endif %}
+</a>
+                <span class="portal-label">
+                    <span class="online-dot"></span>
+                    Student Portal
+                </span>
+
+                <div class="user-avatar" aria-hidden="true">
                     {{ student.full_name|first|upper }}
                 </div>
             </div>
+
         </header>
 
-        <section class="welcome-section">
-            <div>
-                <p class="welcome-label" id="welcomeTime">WELCOME BACK</p>
-                <h1>Hello, {{ student.full_name }}!</h1>
-                <p>
-                    Welcome to your MiDE AURA dashboard.
-                    Let's plan your next step towards success.
-                </p>
-            </div>
+        <section class="page-content">
 
-            <div class="welcome-decoration" aria-hidden="true">
-                <span>✦</span>
-                <strong>Explore.</strong>
-                <strong>Discover.</strong>
-                <strong>Achieve.</strong>
-            </div>
-        </section>
+            <!-- WELCOME -->
+            <section class="welcome-section">
 
-        <section class="section-block">
-            <div class="section-heading">
                 <div>
-                    <h2>Student Overview</h2>
-                    <p>Your personal student information.</p>
-                </div>
-            </div>
-
-            <div class="overview-grid">
-                <article class="info-card profile-card">
-                    <div class="card-icon">♙</div>
-                    <div>
-                        <p class="card-label">STUDENT NAME</p>
-                        <h3>{{ student.full_name }}</h3>
-                        <p class="card-description">Registered Student</p>
-                    </div>
-                </article>
-
-                <article class="info-card">
-                    <div class="card-icon">▤</div>
-                    <div>
-                        <p class="card-label">STUDENT ID</p>
-                        <h3>{{ student.student_id }}</h3>
-                        <p class="card-description">Your unique identification</p>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <section class="section-block">
-            <div class="section-heading">
-                <div>
-                    <h2>Admission Status</h2>
-                    <p>Track your current admission journey.</p>
-                </div>
-            </div>
-
-            <article class="status-card">
-                <div class="status-information">
-                    <div class="status-icon">✓</div>
-                    <div>
-                        <p class="card-label">CURRENT STATUS</p>
-                        <h3>{{ student.get_status_display }}</h3>
-                        <p class="card-description">Your latest admission status.</p>
-                    </div>
-                </div>
-
-                <span class="status-badge status-{{ student.status|lower }}">
-                    {{ student.get_status_display }}
-                </span>
-            </article>
-        </section>
-
-        <section class="section-block">
-            <div class="section-heading">
-                <div>
-                    <h2>Preferred Course</h2>
-                    <p>Your selected academic interest.</p>
-                </div>
-            </div>
-
-            <article class="course-card">
-                <div class="course-icon">▤</div>
-                <div class="course-information">
-                    <p class="card-label">YOUR SELECTED COURSE</p>
-                    <h3>{{ student.preferred_course|default:"Not selected yet" }}</h3>
-                    <p>
-                        Your course preference helps us guide you towards
-                        suitable colleges and careers.
+                    <p class="section-eyebrow">YOUR JOURNEY</p>
+                    <h2>
+                        Welcome back, {{ student.full_name }}
+                        <span class="wave">✦</span>
+                    </h2>
+                    <p class="welcome-description">
+                        Explore opportunities, discover suitable colleges
+                        and take the next step towards your future.
                     </p>
                 </div>
-                <a href="/student/colleges/" class="course-button">
-                    Explore Colleges →
-                </a>
-            </article>
-        </section>
 
-        <section class="section-block">
-            <div class="section-heading">
-                <div>
-                    <h2>Explore MiDE AURA</h2>
-                    <p>Continue your journey with these services.</p>
+                <div class="welcome-date" id="currentDate" aria-live="polite"></div>
+
+            </section>
+
+            <!-- STUDENT OVERVIEW -->
+            <section class="stats-grid" aria-label="Student overview">
+
+                <article class="stat-card stat-green">
+                    <div class="stat-top">
+                        <span class="stat-label">Student ID</span>
+                        <span class="stat-icon">♙</span>
+                    </div>
+                    <h3 class="stat-number student-id-number">
+                        {{ student.student_id }}
+                    </h3>
+                    <p class="stat-caption">Your unique identification</p>
+                </article>
+
+                <article class="stat-card stat-orange">
+                    <div class="stat-top">
+                        <span class="stat-label">Admission Status</span>
+                        <span class="stat-icon">◷</span>
+                    </div>
+                    <h3 class="stat-number status-number">
+                        {{ student.get_status_display }}
+                    </h3>
+                    <p class="stat-caption">Your current admission progress</p>
+                </article>
+
+                <article class="stat-card stat-blue">
+                    <div class="stat-top">
+                        <span class="stat-label">Preferred Course</span>
+                        <span class="stat-icon">▤</span>
+                    </div>
+                    <h3 class="stat-number course-number">
+                        {{ student.preferred_course|default:"Not selected" }}
+                    </h3>
+                    <p class="stat-caption">Your academic interest</p>
+                </article>
+
+            </section>
+
+            <!-- DASHBOARD INFORMATION -->
+            <section class="dashboard-sections">
+
+                <article class="content-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <p class="section-eyebrow">PERSONAL INFORMATION</p>
+                            <h3>My Profile</h3>
+                            <p class="card-description">
+                                View your registered student information and manage your profile.
+                            </p>
+                        </div>
+                        <span class="heading-icon green-icon">♙</span>
+                    </div>
+
+                    <div class="action-list">
+
+                        <div class="action-link">
+                            <span class="action-symbol">♙</span>
+                            <span class="action-copy">
+                                <strong>Student Name</strong>
+                                <small>{{ student.full_name }}</small>
+                            </span>
+                        </div>
+
+                        <div class="action-link">
+                            <span class="action-symbol">▤</span>
+                            <span class="action-copy">
+                                <strong>Student ID</strong>
+                                <small>{{ student.student_id }}</small>
+                            </span>
+                        </div>
+
+                        <a href="{% url 'student_profile' %}" class="action-link">
+                            <span class="action-symbol">↗</span>
+                            <span class="action-copy">
+                                <strong>View My Profile</strong>
+                                <small>View and manage your information</small>
+                            </span>
+                            <span class="action-arrow">→</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+                <article class="content-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <p class="section-eyebrow">ADMISSION INFORMATION</p>
+                            <h3>Admission Overview</h3>
+                            <p class="card-description">
+                                Keep track of your current admission status and academic preferences.
+                            </p>
+                        </div>
+                        <span class="heading-icon orange-icon">✦</span>
+                    </div>
+
+                    <div class="action-list">
+
+                        <div class="action-link">
+                            <span class="action-symbol">✓</span>
+                            <span class="action-copy">
+                                <strong>Current Status</strong>
+                                <small>{{ student.get_status_display }}</small>
+                            </span>
+                        </div>
+
+                        <div class="action-link">
+                            <span class="action-symbol">▤</span>
+                            <span class="action-copy">
+                                <strong>Preferred Course</strong>
+                                <small>{{ student.preferred_course|default:"Not selected yet" }}</small>
+                            </span>
+                        </div>
+
+                        <a href="/student/colleges/" class="action-link">
+                            <span class="action-symbol">⌂</span>
+                            <span class="action-copy">
+                                <strong>Explore Colleges</strong>
+                                <small>Discover colleges for your preferred course</small>
+                            </span>
+                            <span class="action-arrow">→</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+            <!-- RECENT NOTIFICATIONS -->
+<section class="section-block">
+
+    <div class="section-heading">
+        <div>
+            <h2>Recent Notifications</h2>
+            <p>Stay updated about your counselling and admission journey.</p>
+        </div>
+
+        <a href="{% url 'notifications:notification_list' %}">
+            View All →
+        </a>
+    </div>
+
+    <div class="notification-list">
+
+        {% for notification in recent_notifications %}
+
+            <article class="notification-item {% if not notification.is_read %}unread{% endif %}">
+
+                <div class="notification-icon">🔔</div>
+
+                <div class="notification-content">
+                    <h3>{{ notification.title }}</h3>
+
+                    <p>{{ notification.message }}</p>
+
+                    <small>
+                        {{ notification.created_at|date:"d M Y, h:i A" }}
+                    </small>
                 </div>
+
+                {% if not notification.is_read %}
+                    <span class="unread-indicator">New</span>
+                {% endif %}
+
+            </article>
+
+        {% empty %}
+
+            <div class="notification-empty">
+                <span>🔔</span>
+                <h3>You're all caught up!</h3>
+                <p>You don't have any notifications yet.</p>
             </div>
 
-            <div class="quick-grid">
-                <a href="/student/profile/" class="quick-card">
-                    <div class="quick-icon">♙</div>
-                    <h3>My Profile</h3>
-                    <p>View and manage your personal and academic information.</p>
-                    <span>View Profile →</span>
-                </a>
+        {% endfor %}
 
-                <a href="/student/colleges/" class="quick-card">
-                    <div class="quick-icon">⌂</div>
-                    <h3>College Explorer</h3>
-                    <p>Discover and compare colleges for your preferred course.</p>
-                    <span>Explore Colleges →</span>
-                </a>
+    </div>
 
-                <a href="/student/career-guidance/" class="quick-card">
-                    <div class="quick-icon">◎</div>
-                    <h3>Career Guidance</h3>
-                    <p>Explore career opportunities and plan your future.</p>
-                    <span>Explore Careers →</span>
-                </a>
-            </div>
+</section>
+
+            <!-- EXPLORE SERVICES -->
+            <section class="explore-section">
+
+                <div class="explore-heading">
+                    <p class="section-eyebrow">EXPLORE YOUR POSSIBILITIES</p>
+                    <h2>Continue Your Journey</h2>
+                    <p class="card-description">
+                        Discover the services available on MiDE AURA to help you make informed education decisions.
+                    </p>
+                </div>
+
+                <div class="quick-grid">
+
+                    <a href="{% url 'student_profile' %}" class="quick-card">
+                        <div class="quick-icon">♙</div>
+                        <h3>My Profile</h3>
+                        <p>View and manage your personal and academic information.</p>
+                        <span>View Profile →</span>
+                    </a>
+
+                    <a href="/student/colleges/" class="quick-card">
+                        <div class="quick-icon">⌂</div>
+                        <h3>College Explorer</h3>
+                        <p>Discover and compare colleges for your preferred course.</p>
+                        <span>Explore Colleges →</span>
+                    </a>
+
+                    <a href="/student/career-guidance/" class="quick-card">
+                        <div class="quick-icon">◎</div>
+                        <h3>Career Guidance</h3>
+                        <p>Explore career opportunities and plan your future.</p>
+                        <span>Explore Careers →</span>
+                    </a>
+
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <span>© {% now "Y" %} MiDE AURA</span>
+                <span>Education intelligence. Better decisions.</span>
+            </footer>
+
         </section>
-
-        <footer class="dashboard-footer">
-            <p>© 2026 MiDE AURA. All rights reserved.</p>
-            <span>Innovate. Develop. Empower.</span>
-        </footer>
 
     </main>
+
 </div>
 
 <script src="{% static 'js/student_dashboard.js' %}"></script>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Applications | MiDE AURA</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 35px;
+            color: #263247;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header, .stats, .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 25px;
+            margin-top: 8px;
+        }
+
+        .button {
+            background: #3157c8;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f7f8fc;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 12px;
+            background: #e2f7e9;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 700px) {
+            body { padding: 12px; }
+            .card { overflow-x: auto; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Admission Applications</h1>
+            <p>Manage and track student admission progress.</p>
+        </div>
+
+        <a href="{% url 'application_create' %}" class="button">
+            + New Application
+        </a>
+    </div>
+
+    {% for message in messages %}
+        <div class="message">{{ message }}</div>
+    {% endfor %}
+
+    <div class="stats">
+        <div class="stat">
+            Total Applications
+            <strong>{{ total_applications }}</strong>
+        </div>
+
+        <div class="stat">
+            Submitted
+            <strong>{{ submitted_applications }}</strong>
+        </div>
+
+        <div class="stat">
+            Under Review
+            <strong>{{ under_review_applications }}</strong>
+        </div>
+
+        <div class="stat">
+            Admitted
+            <strong>{{ admitted_applications }}</strong>
+        </div>
+    </div>
+
+    <div class="card">
+
+        <h2>Application Records</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Application ID</th>
+                    <th>Student</th>
+                    <th>College</th>
+                    <th>Course</th>
+                    <th>Academic Year</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for application in applications %}
+                <tr>
+                    <td>{{ application.application_id }}</td>
+
+                    <td>{{ application.student.full_name }}</td>
+
+                    <td>{{ application.course.college.name }}</td>
+
+                    <td>{{ application.course.name }}</td>
+
+                    <td>{{ application.academic_year }}</td>
+
+                    <td class="status">
+                        {{ application.get_status_display }}
+                    </td>
+
+                    <td>
+                        <a href="{% url 'application_detail' application.pk %}">
+                            View
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7">
+                        No admission applications found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    {% if request.user.role == 'STUDENT' %}
+        <a href="{% url 'student_dashboard' %}">Back to Dashboard</a>
+    {% elif request.user.role == 'COUNSELLOR' %}
+        <a href="{% url 'counsellor_dashboard' %}">Back to Dashboard</a>
+    {% else %}
+        <a href="{% url 'admin_dashboard' %}">Back to Dashboard</a>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
