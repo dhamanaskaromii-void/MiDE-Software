@@ -5,7 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-
+from notifications.utils import create_notification
 from accounts.decorators import role_required
 from accounts.models import User
 from students.models import Student
@@ -22,6 +22,19 @@ def send_counselling_notification(student, title, message):
         message=message,
         notification_type='COUNSELLING',
         link=reverse('notifications:notification_list')
+    )
+
+def send_counsellor_notification(counsellor, title, message):
+
+    if not counsellor:
+        return
+
+    create_notification(
+        recipient=counsellor,
+        title=title,
+        message=message,
+        notification_type='COUNSELLING',
+        link=reverse('counselling_list')
     )
 
 
@@ -49,16 +62,19 @@ def counselling_list(request):
     if status:
         sessions = sessions.filter(status=status)
 
-    return render(
-        request,
-        'counselling/counselling_list.html',
-        {
-            'sessions': sessions,
-            'search': search,
-            'selected_status': status,
-            'status_choices': CounsellingSession.STATUS_CHOICES,
-        }
-    )
+    context = {
+        'sessions': sessions,
+        'search': search,
+        'selected_status': status,
+        'status_choices': CounsellingSession.STATUS_CHOICES,
+    }
+
+    if request.user.role == 'COUNSELLOR':
+        template_name = 'counselling/counselling_list_counsellor.html'
+    else:
+        template_name = 'counselling/counselling_list.html'
+
+    return render(request, template_name, context)
 
 
 @role_required('ADMIN', 'COUNSELLOR')
@@ -89,7 +105,10 @@ def add_counselling_session(request):
         initial['counsellor'] = request.user
 
     if request.method == 'POST':
-        form = CounsellingSessionForm(request.POST, initial=initial)
+        form = CounsellingSessionForm(
+            request.POST,
+            initial=initial
+        )
     else:
         form = CounsellingSessionForm(initial=initial)
 
@@ -102,7 +121,8 @@ def add_counselling_session(request):
             is_active=True
         )
 
-    if form.is_valid():
+    # PROCESS FORM ONLY AFTER POST
+    if request.method == 'POST' and form.is_valid():
 
         session = form.save(commit=False)
 
@@ -112,20 +132,43 @@ def add_counselling_session(request):
         session.created_by = request.user
         session.save()
 
+        # Notify assigned counsellor
+        if (
+            session.counsellor
+            and session.counsellor != request.user
+        ):
+            send_counsellor_notification(
+                session.counsellor,
+                'New Counselling Session Assigned',
+                (
+                    f'A new counselling session with '
+                    f'{session.student.full_name} '
+                    f'has been scheduled for '
+                    f'{session.scheduled_date:%d %b %Y} at '
+                    f'{session.scheduled_time:%I:%M %p}.'
+                )
+            )
+
+        # Notify student
         send_counselling_notification(
             session.student,
             'Counselling Session Scheduled',
-            f'Your counselling session is scheduled for '
-            f'{session.scheduled_date:%d %b %Y} at '
-            f'{session.scheduled_time:%I:%M %p}.'
+            (
+                f'Your counselling session is scheduled for '
+                f'{session.scheduled_date:%d %b %Y} at '
+                f'{session.scheduled_time:%I:%M %p}.'
+            )
         )
 
+        # Notify student about follow-up
         if session.follow_up_date:
             send_counselling_notification(
                 session.student,
                 'Counselling Follow-up Scheduled',
-                f'Your next follow-up is scheduled for '
-                f'{session.follow_up_date:%d %b %Y}.'
+                (
+                    f'Your next follow-up is scheduled for '
+                    f'{session.follow_up_date:%d %b %Y}.'
+                )
             )
 
         messages.success(
@@ -135,21 +178,35 @@ def add_counselling_session(request):
 
         return redirect('counselling_list')
 
+    if request.user.role == 'COUNSELLOR':
+        template_name = 'counselling/counselling_form_counsellor.html'
+    else:
+        template_name = 'counselling/counselling_form.html'
+
     return render(
         request,
-        'counselling/counselling_form.html',
-        {'form': form, 'page_title': 'Schedule Counselling Session'}
+        template_name,
+        {
+            'form': form,
+            'page_title': 'Schedule Counselling Session'
+        }
     )
+
+
 
 
 @role_required('ADMIN', 'COUNSELLOR')
 def edit_counselling_session(request, pk):
 
     session = get_object_or_404(
-        CounsellingSession.objects.select_related('student', 'counsellor'),
+        CounsellingSession.objects.select_related(
+            'student',
+            'counsellor'
+        ),
         pk=pk
     )
 
+    # Counsellor ownership verification
     if request.user.role == 'COUNSELLOR':
 
         if session.counsellor_id != request.user.id:
@@ -163,7 +220,10 @@ def edit_counselling_session(request, pk):
         allowed_students = Student.objects.all().order_by('full_name')
 
     if request.method == 'POST':
-        form = CounsellingSessionForm(request.POST, instance=session)
+        form = CounsellingSessionForm(
+            request.POST,
+            instance=session
+        )
     else:
         form = CounsellingSessionForm(instance=session)
 
@@ -176,11 +236,13 @@ def edit_counselling_session(request, pk):
             is_active=True
         )
 
-    if form.is_valid():
+    # PROCESS ONLY VALID POST REQUESTS
+    if request.method == 'POST' and form.is_valid():
 
         old_student = session.student
         old_date = session.scheduled_date
         old_time = session.scheduled_time
+        old_counsellor_id = session.counsellor_id
         old_status = session.status
         old_follow_up = session.follow_up_date
 
@@ -194,16 +256,77 @@ def edit_counselling_session(request, pk):
 
         updated_session.save()
 
+        # Notify newly assigned counsellor
+        if (
+            updated_session.counsellor
+            and updated_session.counsellor_id != old_counsellor_id
+            and updated_session.counsellor != request.user
+        ):
+            send_counsellor_notification(
+                updated_session.counsellor,
+                'Counselling Session Assigned',
+                (
+                    f'A counselling session with '
+                    f'{updated_session.student.full_name} '
+                    f'has been assigned to you for '
+                    f'{updated_session.scheduled_date:%d %b %Y} at '
+                    f'{updated_session.scheduled_time:%I:%M %p}.'
+                )
+            )
+
+        # Notify existing/new counsellor about changes
+        if (
+            updated_session.counsellor
+            and updated_session.counsellor != request.user
+        ):
+
+            if (
+                old_status != 'CANCELLED'
+                and updated_session.status == 'CANCELLED'
+            ):
+                send_counsellor_notification(
+                    updated_session.counsellor,
+                    'Counselling Session Cancelled',
+                    (
+                        f'The counselling session with '
+                        f'{updated_session.student.full_name} '
+                        f'has been cancelled.'
+                    )
+                )
+
+            elif (
+                old_date != updated_session.scheduled_date
+                or old_time != updated_session.scheduled_time
+            ):
+                send_counsellor_notification(
+                    updated_session.counsellor,
+                    'Counselling Session Rescheduled',
+                    (
+                        f'The counselling session with '
+                        f'{updated_session.student.full_name} '
+                        f'has been rescheduled to '
+                        f'{updated_session.scheduled_date:%d %b %Y} at '
+                        f'{updated_session.scheduled_time:%I:%M %p}.'
+                    )
+                )
+
         student = updated_session.student
 
-        if old_status != 'CANCELLED' and updated_session.status == 'CANCELLED':
+        # Student cancellation notification
+        if (
+            old_status != 'CANCELLED'
+            and updated_session.status == 'CANCELLED'
+        ):
             send_counselling_notification(
                 student,
                 'Counselling Session Cancelled',
-                'Your counselling session has been cancelled. '
-                'Please contact your counsellor for further information.'
+                (
+                    'Your counselling session has been cancelled. '
+                    'Please contact your counsellor for further information.'
+                )
             )
 
+        # Student rescheduling notification
         elif (
             old_date != updated_session.scheduled_date
             or old_time != updated_session.scheduled_time
@@ -211,33 +334,48 @@ def edit_counselling_session(request, pk):
             send_counselling_notification(
                 student,
                 'Counselling Session Rescheduled',
-                f'Your counselling session has been rescheduled to '
-                f'{updated_session.scheduled_date:%d %b %Y} at '
-                f'{updated_session.scheduled_time:%I:%M %p}.'
+                (
+                    f'Your counselling session has been rescheduled to '
+                    f'{updated_session.scheduled_date:%d %b %Y} at '
+                    f'{updated_session.scheduled_time:%I:%M %p}.'
+                )
             )
 
+        # Follow-up notifications
         if updated_session.follow_up_date != old_follow_up:
+
             if updated_session.follow_up_date:
                 send_counselling_notification(
                     student,
                     'Follow-up Date Updated',
-                    f'Your follow-up date is now '
-                    f'{updated_session.follow_up_date:%d %b %Y}.'
+                    (
+                        f'Your follow-up date is now '
+                        f'{updated_session.follow_up_date:%d %b %Y}.'
+                    )
                 )
+
             elif old_follow_up:
                 send_counselling_notification(
                     student,
                     'Follow-up Cancelled',
-                    'Your previously scheduled counselling follow-up '
-                    'has been removed.'
+                    (
+                        'Your previously scheduled counselling follow-up '
+                        'has been removed.'
+                    )
                 )
 
-        if old_student.user_id and old_student.pk != student.pk:
+        # Notify old student if session was reassigned
+        if (
+            old_student.pk != student.pk
+            and old_student.user_id
+        ):
             send_counselling_notification(
                 old_student,
                 'Counselling Session Updated',
-                'A counselling session previously associated with '
-                'your record has been reassigned.'
+                (
+                    'A counselling session previously associated with '
+                    'your record has been reassigned.'
+                )
             )
 
         messages.success(
@@ -247,15 +385,22 @@ def edit_counselling_session(request, pk):
 
         return redirect('counselling_list')
 
+    if request.user.role == 'COUNSELLOR':
+        template_name = 'counselling/counselling_form_counsellor.html'
+    else:
+        template_name = 'counselling/counselling_form.html'
+
     return render(
         request,
-        'counselling/counselling_form.html',
+        template_name,
         {
             'form': form,
             'page_title': 'Edit Counselling Session',
             'session': session,
         }
     )
+
+
 
 
 @role_required('ADMIN', 'COUNSELLOR')
@@ -274,9 +419,14 @@ def counselling_detail(request, pk):
     ):
         raise PermissionDenied
 
+    if request.user.role == 'COUNSELLOR':
+        template_name = 'counselling/counselling_detail_counsellor.html'
+    else:
+        template_name = 'counselling/counselling_detail.html'
+
     return render(
         request,
-        'counselling/counselling_detail.html',
+        template_name,
         {'session': session}
     )
 

@@ -1,45 +1,14 @@
+{% extends 'accounts/admin_base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
+{% block title %}{{ title }}{% endblock %}
+{% block page_heading %}{{ title }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/college_form.css' %}">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="theme-color" content="#ffffff">
-
-    <title>{{ title }} | MiDE AURA</title>
-
-    <link rel="stylesheet"
-          href="{% static 'css/college_form.css' %}">
-</head>
-
-<body>
-
-<header class="topbar">
-
-    <a href="/accounts/admin-dashboard/" class="brand">
-        <img src="{% static 'images/mide-logo.webp' %}"
-             alt="MiDE AURA">
-    </a>
-
-    <div class="brand-divider"></div>
-
-    <div class="topbar-label">
-        <span>ADMINISTRATION</span>
-        <strong>College Management</strong>
-    </div>
-
-    <a href="{% url 'college_list' %}" class="back-link">
-        ← Back to Colleges
-    </a>
-
-</header>
-
-
-<main class="page-container">
-
-    <section class="page-heading">
+{% endblock %}
+{% block content %}
+<div class="admin-page-inner">
+<section class="page-heading">
 
         <div>
             <span class="eyebrow">COLLEGE MANAGEMENT</span>
@@ -265,8 +234,5 @@
         </div>
 
     </form>
-
-</main>
-
-</body>
-</html>
+</div>
+{% endblock %}

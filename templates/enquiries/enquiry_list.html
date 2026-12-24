@@ -1,48 +1,14 @@
+{% extends 'accounts/admin_base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#ffffff">
-    <title>Enquiry Management | MiDE AURA</title>
-    <link rel="stylesheet" href="{% static 'css/enquiry_management.css' %}">
-</head>
-<body>
-<header class="topbar">
+{% block title %}Enquiry Management{% endblock %}
+{% block page_heading %}Enquiry Management{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/enquiry_management.css' %}">
 
-    {% if request.user.role == 'ADMIN' %}
-        <a href="{% url 'admin_dashboard' %}" class="brand"
-           aria-label="MiDE AURA Admin Dashboard">
-    {% elif request.user.role == 'COUNSELLOR' %}
-        <a href="{% url 'counsellor_dashboard' %}" class="brand"
-           aria-label="MiDE AURA Counsellor Dashboard">
-    {% endif %}
-
-        <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA">
-    </a>
-
-    <div class="brand-divider"></div>
-
-    <div class="topbar-label">
-        <span>ADMINISTRATION</span>
-        <strong>Enquiry Management</strong>
-    </div>
-
-    {% if request.user.role == 'ADMIN' %}
-        <a href="{% url 'admin_dashboard' %}" class="back-link">
-            ← Admin Dashboard
-        </a>
-    {% elif request.user.role == 'COUNSELLOR' %}
-        <a href="{% url 'counsellor_dashboard' %}" class="back-link">
-            ← Counsellor Dashboard
-        </a>
-    {% endif %}
-
-</header>
-
-<main class="page-container">
-    <section class="page-heading">
+{% endblock %}
+{% block content %}
+<div class="admin-page-inner">
+<section class="page-heading">
         <div>
             <span class="eyebrow">STUDENT ENQUIRY DIRECTORY</span>
             <h1>Enquiry Management</h1>
@@ -204,7 +170,8 @@
         <span>© 2026 MiDE AURA. All rights reserved.</span>
         <span>Innovate. Develop. Empower.</span>
     </footer>
-</main>
+</div>
+{% endblock %}
+{% block extra_js %}
 <script src="{% static 'js/enquiry_management.js' %}"></script>
-</body>
-</html>
+{% endblock %}

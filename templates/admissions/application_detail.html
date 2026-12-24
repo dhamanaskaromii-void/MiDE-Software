@@ -1,109 +1,371 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Application Details | MiDE AURA</title>
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6fb;
-            padding: 30px;
-        }
+{% block title %}Application Details | MiDE AURA{% endblock %}
+{% block page_heading %}Application Details{% endblock %}
 
-        .container {
-            max-width: 750px;
-            margin: 30px auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-        }
+{% block extra_css %}
+<style>
+    .application-detail-page {
+        max-width: 1000px;
+        margin: 35px auto;
+        padding: 0 20px 40px;
+    }
 
-        .row {
-            padding: 14px 0;
-            border-bottom: 1px solid #eee;
-        }
+    .application-detail-card {
+        background: #fff;
+        border: 1px solid #e5eee8;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 5px 22px rgba(20, 60, 35, .05);
+    }
 
-        .label {
-            color: #6b7280;
-            display: block;
-            margin-bottom: 5px;
-        }
+    .application-detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 25px 28px;
+        border-bottom: 1px solid #e8efe9;
+    }
 
-        .value {
-            font-weight: bold;
-        }
+    .application-detail-header h3 {
+        color: #183b29;
+        font-size: 21px;
+        font-weight: 700;
+        margin: 0 0 6px;
+    }
 
-        .button {
-            display: inline-block;
-            background: #3157c8;
-            color: white;
-            padding: 11px 18px;
-            border-radius: 6px;
-            text-decoration: none;
+    .application-detail-header p {
+        color: #839087;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .application-detail-id {
+        display: inline-block;
+        padding: 8px 13px;
+        background: #edf7ef;
+        color: #087b3b;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .application-detail-body {
+        padding: 28px;
+    }
+
+    .application-section-title {
+        color: #183b29;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 18px;
+    }
+
+    .application-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .application-detail-item {
+        padding: 17px 18px;
+        background: #f8faf8;
+        border: 1px solid #edf1ed;
+        border-radius: 9px;
+        min-width: 0;
+    }
+
+    .application-detail-item.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .application-detail-label {
+        display: block;
+        color: #829087;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .45px;
+        margin-bottom: 9px;
+    }
+
+    .application-detail-value {
+        display: block;
+        color: #293e30;
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+    }
+
+    .application-detail-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #edf2f0;
+        color: #53645a;
+    }
+
+    .application-detail-status.submitted {
+        background: #eaf2ff;
+        color: #2456a6;
+    }
+
+    .application-detail-status.admitted {
+        background: #e6f6ec;
+        color: #087b3b;
+    }
+
+    .application-detail-status.rejected {
+        background: #fff0ef;
+        color: #c0392b;
+    }
+
+    .application-detail-status.under-review {
+        background: #fff6e5;
+        color: #a66a00;
+    }
+
+    .application-detail-divider {
+        border: 0;
+        border-top: 1px solid #edf1ed;
+        margin: 28px 0;
+    }
+
+    .application-detail-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .application-detail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 10px 19px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: .2s ease;
+    }
+
+    .application-detail-btn-primary {
+        background: #087b3b;
+        border: 1px solid #087b3b;
+        color: #fff !important;
+    }
+
+    .application-detail-btn-primary:hover {
+        background: #065d2d;
+        border-color: #065d2d;
+    }
+
+    .application-detail-btn-secondary {
+        background: #fff;
+        border: 1px solid #dce6df;
+        color: #46584b !important;
+    }
+
+    .application-detail-btn-secondary:hover {
+        background: #f3f7f4;
+    }
+
+    @media (max-width: 650px) {
+        .application-detail-page {
+            padding: 0 12px 25px;
             margin-top: 20px;
         }
-    </style>
-</head>
 
-<body>
+        .application-detail-header {
+            padding: 20px;
+            align-items: flex-start;
+            flex-direction: column;
+        }
 
-<div class="container">
+        .application-detail-body {
+            padding: 20px;
+        }
 
-    <h1>Admission Application</h1>
+        .application-detail-grid {
+            grid-template-columns: 1fr;
+        }
 
-    <h3>{{ application.application_id }}</h3>
+        .application-detail-item.full-width {
+            grid-column: auto;
+        }
 
-    <div class="row">
-        <span class="label">Student</span>
-        <span class="value">{{ application.student.full_name }}</span>
+        .application-detail-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .application-detail-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-inner">
+
+    <div class="application-detail-page">
+
+        <div class="application-detail-card">
+
+            <!-- HEADER -->
+            <div class="application-detail-header">
+
+                <div>
+                    <h3>Admission Application</h3>
+                    <p>View complete admission application information.</p>
+                </div>
+
+                <span class="application-detail-id">
+                    {{ application.application_id }}
+                </span>
+
+            </div>
+
+
+            <!-- DETAILS -->
+            <div class="application-detail-body">
+
+                <h4 class="application-section-title">
+                    Application Information
+                </h4>
+
+                <div class="application-detail-grid">
+
+                    <div class="application-detail-item">
+                        <span class="application-detail-label">
+                            Student Name
+                        </span>
+                        <span class="application-detail-value">
+                            {{ application.student.full_name }}
+                        </span>
+                    </div>
+
+                    <div class="application-detail-item">
+                        <span class="application-detail-label">
+                            Application ID
+                        </span>
+                        <span class="application-detail-value">
+                            {{ application.application_id }}
+                        </span>
+                    </div>
+
+                    <div class="application-detail-item">
+                        <span class="application-detail-label">
+                            College
+                        </span>
+                        <span class="application-detail-value">
+                            {{ application.course.college.name }}
+                        </span>
+                    </div>
+
+                    <div class="application-detail-item">
+                        <span class="application-detail-label">
+                            Selected Course
+                        </span>
+                        <span class="application-detail-value">
+                            {{ application.course.name }}
+                        </span>
+                    </div>
+
+                    <div class="application-detail-item">
+                        <span class="application-detail-label">
+                            Academic Year
+                        </span>
+                        <span class="application-detail-value">
+                            {{ application.academic_year }}
+                        </span>
+                    </div>
+
+                    <div class="application-detail-item">
+                        <span class="application-detail-label">
+                            Application Date
+                        </span>
+                        <span class="application-detail-value">
+                            {{ application.application_date|date:"d M Y"|default:"Not available" }}
+                        </span>
+                    </div>
+
+                    <div class="application-detail-item">
+                        <span class="application-detail-label">
+                            Current Status
+                        </span>
+
+                        <span class="application-detail-status
+                            {% if application.status == 'ADMITTED' %}
+                                admitted
+                            {% elif application.status == 'SUBMITTED' %}
+                                submitted
+                            {% elif application.status == 'REJECTED' %}
+                                rejected
+                            {% elif application.status == 'UNDER_REVIEW' %}
+                                under-review
+                            {% endif %}">
+
+                            {{ application.get_status_display }}
+
+                        </span>
+                    </div>
+
+                    <div class="application-detail-item full-width">
+
+                        <span class="application-detail-label">
+                            Remarks
+                        </span>
+
+                        <span class="application-detail-value">
+                            {{ application.remarks|default:"No remarks available."|linebreaksbr }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+                <hr class="application-detail-divider">
+
+                <div class="application-detail-actions">
+
+                    {% if request.user.role == 'ADMIN' or request.user.role == 'COUNSELLOR' %}
+
+                        <a href="{% url 'application_update' application.pk %}"
+                           class="application-detail-btn application-detail-btn-primary">
+                            Update Application
+                        </a>
+
+                    {% endif %}
+
+                    <a href="{% url 'application_list' %}"
+                       class="application-detail-btn application-detail-btn-secondary">
+                        Back to Applications
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
-
-    <div class="row">
-        <span class="label">College</span>
-        <span class="value">{{ application.course.college.name }}</span>
-    </div>
-
-    <div class="row">
-        <span class="label">Course</span>
-        <span class="value">{{ application.course.name }}</span>
-    </div>
-
-    <div class="row">
-        <span class="label">Academic Year</span>
-        <span class="value">{{ application.academic_year }}</span>
-    </div>
-
-    <div class="row">
-        <span class="label">Application Date</span>
-        <span class="value">{{ application.application_date }}</span>
-    </div>
-
-    <div class="row">
-        <span class="label">Current Status</span>
-        <span class="value">{{ application.get_status_display }}</span>
-    </div>
-
-    <div class="row">
-        <span class="label">Remarks</span>
-        <span class="value">{{ application.remarks|default:"No remarks available." }}</span>
-    </div>
-
-    {% if request.user.role == 'ADMIN' or request.user.role == 'COUNSELLOR' %}
-        <a href="{% url 'application_update' application.pk %}" class="button">
-            Update Application
-        </a>
-    {% endif %}
-
-    <p>
-        <a href="{% url 'application_list' %}">
-            Back to Applications
-        </a>
-    </p>
 
 </div>
 
-</body>
-</html>
+{% endblock %}

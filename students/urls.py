@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+
     path(
         'register/',
         views.register_student,
@@ -31,4 +32,19 @@ urlpatterns = [
         views.delete_course_preference,
         name='delete_course_preference'
     ),
+
+    # Student College Explorer
+    path(
+        'colleges/',
+        views.student_college_explorer,
+        name='student_college_explorer'
+    ),
+
+    # Student Career Guidance
+    path(
+        'career-guidance/',
+        views.career_guidance,
+        name='career_guidance'
+    ),
+
 ]

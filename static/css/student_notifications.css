@@ -1,0 +1,20 @@
+/* Student notification page */
+.notification-heading { margin-bottom:22px; }
+.notification-heading h2 { margin:0 0 7px; color:var(--ink); font-size:23px; }
+.notification-heading p { margin:0; color:var(--muted); }
+.mark-all-form { margin-bottom:18px; }
+.notification-list { display:grid; gap:13px; }
+.notification-item { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:19px 20px; border:1px solid var(--line); border-radius:13px; background:#fff; box-shadow:var(--shadow); }
+.notification-item.unread { border-left:4px solid var(--green); background:var(--pale-green); }
+.notification-copy { min-width:0; }
+.notification-copy h3 { margin:0 0 7px; color:var(--ink); font-size:16px; }
+.notification-copy p { margin:0 0 8px; color:#657168; line-height:1.55; }
+.notification-meta { color:var(--muted); font-size:11px; }
+.notification-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; flex:0 0 auto; }
+.notification-actions form { margin:0; }
+.notification-actions a,.notification-actions button,.mark-all-btn { display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:8px 13px; border:0; border-radius:8px; background:var(--green); color:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+.notification-actions a:hover,.notification-actions button:hover,.mark-all-btn:hover { background:var(--green-dark); }
+.notification-empty { padding:42px 20px; border:1px solid var(--line); border-radius:13px; background:#fff; text-align:center; color:var(--muted); }
+.notification-empty h3 { margin:0 0 8px; color:var(--ink); }
+.notification-empty p { margin:0; }
+@media(max-width:600px){ .notification-item { align-items:flex-start; flex-direction:column; } .notification-actions { width:100%; } }

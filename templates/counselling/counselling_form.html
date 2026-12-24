@@ -1,34 +1,14 @@
+{% extends 'accounts/admin_base.html' %}
 {% load static %}
+{% block title %}Counselling Session{% endblock %}
+{% block page_heading %}Counselling Session{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/counselling_management.css' %}">
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Counselling Session | MiDE AURA</title>
-    <link rel="stylesheet" href="{% static 'css/counselling_management.css' %}">
-</head>
-
-<body>
-
-<header class="topbar">
-    <a href="{% url 'admin_dashboard' %}" class="brand">
-        <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA">
-    </a>
-
-    <div class="topbar-label">
-        <span>STUDENT SERVICES</span>
-        <strong>Counselling Management</strong>
-    </div>
-
-    <a href="{% url 'counselling_list' %}" class="back-link">
-        ← Back to Sessions
-    </a>
-</header>
-
-<main class="container">
-
-    <section class="page-heading">
+{% endblock %}
+{% block content %}
+<div class="admin-page-inner">
+<section class="page-heading">
         <div>
             <span class="eyebrow">SESSION MANAGEMENT</span>
 
@@ -101,12 +81,5 @@
         </form>
 
     </section>
-
-</main>
-
-<footer class="footer">
-    © {% now "Y" %} MiDE AURA
-</footer>
-
-</body>
-</html>
+</div>
+{% endblock %}

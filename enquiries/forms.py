@@ -1,5 +1,8 @@
+
 from django import forms
 from django.contrib.auth import get_user_model
+
+from core.validators import validate_indian_mobile, validate_optional_email
 
 from colleges.models import Course
 from .models import Enquiry
@@ -76,7 +79,11 @@ class EnquiryForm(forms.ModelForm):
             }),
         }
 
+    # IMPORTANT: __init__ must be inside EnquiryForm.
     def __init__(self, *args, **kwargs):
+
+        user = kwargs.pop('user', None)
+
         super().__init__(*args, **kwargs)
 
         self.fields['preferred_course'].queryset = (
@@ -86,10 +93,23 @@ class EnquiryForm(forms.ModelForm):
             ).select_related('college')
         )
 
-        self.fields['assigned_to'].queryset = User.objects.filter(
-            role='COUNSELLOR',
-            is_active=True
+        self.fields['assigned_to'].queryset = (
+            User.objects.filter(
+                role='COUNSELLOR',
+                is_active=True
+            )
         )
 
         self.fields['preferred_course'].required = False
         self.fields['assigned_to'].required = False
+
+        # Counsellors cannot modify enquiry status or assignment.
+        if user and user.role == 'COUNSELLOR':
+            self.fields.pop('status')
+            self.fields.pop('assigned_to')
+
+    def clean_email(self):
+        return validate_optional_email(self.cleaned_data.get('email', ''))
+
+    def clean_phone(self):
+        return validate_indian_mobile(self.cleaned_data.get('phone', ''))

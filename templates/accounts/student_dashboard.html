@@ -8,8 +8,11 @@
     <meta name="description" content="MiDE AURA Student Dashboard">
     <title>Student Dashboard | MiDE AURA</title>
     <link rel="stylesheet" href="{% static 'css/student_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/student_sidebar_shared.css' %}">
+    <link rel="stylesheet" href="{% static 'css/role_dashboard_mobile.css' %}?v=20261224">
+
 </head>
-<body>
+<body class="student-dashboard-page">
 
 <div class="dashboard-layout">
 
@@ -17,70 +20,7 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- FIXED SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-
-        <a href="{% url 'student_dashboard' %}"
-           class="brand"
-           aria-label="MiDE AURA Student Dashboard">
-            <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA Logo">
-        </a>
-
-        <div class="sidebar-label">STUDENT MENU</div>
-
-        <nav class="sidebar-nav" aria-label="Student navigation">
-
-            <a href="{% url 'student_dashboard' %}"
-               class="nav-link active"
-               aria-current="page">
-                <span class="nav-icon">▦</span>
-                <span>Dashboard</span>
-            </a>
-
-            <a href="{% url 'student_profile' %}" class="nav-link">
-                <span class="nav-icon">♙</span>
-                <span>My Profile</span>
-            </a>
-
-            <a href="/student/colleges/" class="nav-link">
-                <span class="nav-icon">⌂</span>
-                <span>College Explorer</span>
-            </a>
-
-            <a href="/student/career-guidance/" class="nav-link">
-                <span class="nav-icon">◎</span>
-                <span>Career Guidance</span>
-            </a>
-
-            <a href="{% url 'notifications:notification_list' %}" class="sidebar-link">
-    <span>🔔</span>
-    <span>Notifications</span>
-
-    {% if unread_notification_count %}
-        <span class="notification-badge">
-            {{ unread_notification_count }}
-        </span>
-    {% endif %}
-</a>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-
-            <div class="sidebar-note">
-                <span class="note-mark">✦</span>
-                <p>Making better education decisions, one student at a time.</p>
-            </div>
-
-            <form method="POST" action="{% url 'logout' %}" class="sidebar-logout-form">
-                {% csrf_token %}
-                <button type="submit" class="logout-button">
-                    <span class="logout-icon">↪</span>
-                    <span>Logout</span>
-                </button>
-            </form>
-
-        </div>
-    </aside>
+{% include 'students/includes/student_sidebar.html' with active_page='dashboard' %}
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
@@ -110,11 +50,12 @@
             <div class="topbar-right">
                 <a href="{% url 'notifications:notification_list' %}"
    class="notification-bell"
-   title="Notifications">
+   title="Notifications"
+   aria-label="{% if unread_notification_count %}{{ unread_notification_count }} unread notifications{% else %}Notifications{% endif %}">
     🔔
 
     {% if unread_notification_count %}
-        <span>{{ unread_notification_count }}</span>
+        <span class="notification-count" aria-hidden="true">{% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}</span>
     {% endif %}
 </a>
                 <span class="portal-label">
@@ -266,7 +207,7 @@
                             </span>
                         </div>
 
-                        <a href="/student/colleges/" class="action-link">
+                        <a href="{% url 'student_college_explorer' %}" class="action-link">
                             <span class="action-symbol">⌂</span>
                             <span class="action-copy">
                                 <strong>Explore Colleges</strong>
@@ -353,14 +294,14 @@
                         <span>View Profile →</span>
                     </a>
 
-                    <a href="/student/colleges/" class="quick-card">
+                    <a href="{% url 'student_college_explorer' %}" class="quick-card">
                         <div class="quick-icon">⌂</div>
                         <h3>College Explorer</h3>
                         <p>Discover and compare colleges for your preferred course.</p>
                         <span>Explore Colleges →</span>
                     </a>
 
-                    <a href="/student/career-guidance/" class="quick-card">
+                    <a href="{% url 'career_guidance' %}" class="quick-card">
                         <div class="quick-icon">◎</div>
                         <h3>Career Guidance</h3>
                         <p>Explore career opportunities and plan your future.</p>

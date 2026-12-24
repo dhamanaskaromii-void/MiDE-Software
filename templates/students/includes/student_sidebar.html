@@ -1,0 +1,86 @@
+{% load static %}
+
+<aside class="sidebar" id="sidebar">
+
+    <a href="{% url 'student_dashboard' %}" class="brand"
+       aria-label="MiDE AURA Student Dashboard">
+
+        <img src="{% static 'images/mide-logo.webp' %}"
+             alt="MiDE AURA Logo">
+
+    </a>
+
+    <div class="sidebar-label">STUDENT MENU</div>
+
+    <nav class="sidebar-nav" aria-label="Student navigation">
+
+        <a href="{% url 'student_dashboard' %}"
+           class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+            <span class="nav-icon">▦</span>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'student_profile' %}"
+           class="nav-link {% if active_page == 'profile' %}active{% endif %}">
+            <span class="nav-icon">♙</span>
+            <span>My Profile</span>
+        </a>
+
+        <a href="{% url 'student_college_explorer' %}"
+           class="nav-link {% if active_page == 'colleges' %}active{% endif %}">
+            <span class="nav-icon">⌂</span>
+            <span>College Explorer</span>
+        </a>
+
+        <a href="{% url 'career_guidance' %}"
+           class="nav-link {% if active_page == 'career' %}active{% endif %}">
+            <span class="nav-icon">◎</span>
+            <span>Career Guidance</span>
+        </a>
+
+        <a href="{% url 'notifications:notification_list' %}"
+           class="nav-link {% if active_page == 'notifications' %}active{% endif %}">
+            <span class="nav-icon">♢</span>
+            <span>Notifications</span>
+
+            {% if unread_notification_count %}
+                <span class="notification-badge">
+                    {{ unread_notification_count }}
+                </span>
+            {% endif %}
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <div class="sidebar-note">
+            <span class="note-mark">✦</span>
+
+            <div>
+                <strong>Your future, your direction.</strong>
+                <p>Keep exploring your possibilities.</p>
+            </div>
+        </div>
+
+        <form method="POST"
+              action="{% url 'logout' %}"
+              class="sidebar-logout-form">
+
+            {% csrf_token %}
+
+            <button type="submit" class="logout-button">
+                <span class="logout-icon">↪</span>
+                <span>Sign out</span>
+            </button>
+
+        </form>
+
+        <div class="sidebar-footer">
+            <strong>MiDE AURA</strong>
+            <span>Innovate. Develop. Empower.</span>
+        </div>
+
+    </div>
+
+</aside>

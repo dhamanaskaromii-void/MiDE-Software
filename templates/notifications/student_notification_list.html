@@ -1,0 +1,31 @@
+{% extends 'accounts/student_base.html' %}
+{% load static %}
+{% block title %}Notifications{% endblock %}
+{% block meta_description %}View your MiDE AURA student notifications.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/student_notifications.css' %}">{% endblock %}
+{% block topbar %}
+<header class="topbar">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+    <div class="topbar-heading"><h1>Notifications</h1><p>Stay updated on your education journey.</p></div>
+    <div class="topbar-right"><span class="student-tag">Student Portal</span></div>
+</header>
+{% endblock %}
+{% block content %}
+<div class="page-content">
+    <div class="notification-heading"><h2>All Notifications</h2><p>You have {{ unread_count }} unread notification{{ unread_count|pluralize }}.</p></div>
+    {% if unread_count %}
+    <form method="post" action="{% url 'notifications:mark_all_notifications_read' %}" class="mark-all-form">{% csrf_token %}<button type="submit" class="mark-all-btn">Mark all as read</button></form>
+    {% endif %}
+    <div class="notification-list">
+        {% for item in notifications %}
+        <article class="notification-item {% if not item.is_read %}unread{% endif %}">
+            <div class="notification-copy"><h3>{{ item.title }}</h3><p>{{ item.message }}</p><div class="notification-meta">{{ item.created_at|date:'d M Y, h:i A' }} · {{ item.notification_type }}</div></div>
+            <div class="notification-actions">
+                {% if item.link %}<a href="{{ item.link }}">Open</a>{% endif %}
+                {% if not item.is_read %}<form method="post" action="{% url 'notifications:mark_notification_read' item.pk %}">{% csrf_token %}<button type="submit">Mark as read</button></form>{% endif %}
+            </div>
+        </article>
+        {% empty %}<div class="notification-empty"><h3>You're all caught up!</h3><p>New notifications will appear here.</p></div>{% endfor %}
+    </div>
+</div>
+{% endblock %}

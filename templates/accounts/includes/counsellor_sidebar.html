@@ -1,0 +1,23 @@
+{% load static %}
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar" aria-label="Counsellor sidebar">
+    <a href="{% url 'counsellor_dashboard' %}" class="brand" aria-label="MiDE AURA Counsellor Dashboard">
+        <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA logo">
+    </a>
+    <div class="sidebar-label">COUNSELLOR MENU</div>
+    <nav class="sidebar-nav" aria-label="Counsellor navigation">
+        <a href="{% url 'counsellor_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'counsellor_dashboard' %}active{% endif %}" {% if request.resolver_match.url_name == 'counsellor_dashboard' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span></a>
+        <a href="{% url 'enquiry_list' %}" class="nav-link {% if request.resolver_match.url_name == 'enquiry_list' or request.resolver_match.url_name == 'edit_enquiry' %}active{% endif %}" {% if request.resolver_match.url_name == 'enquiry_list' or request.resolver_match.url_name == 'edit_enquiry' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▤</span><span>My Enquiries</span></a>
+        <a href="{% url 'add_enquiry' %}" class="nav-link {% if request.resolver_match.url_name == 'add_enquiry' %}active{% endif %}" {% if request.resolver_match.url_name == 'add_enquiry' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">＋</span><span>Register Enquiry</span></a>
+        <a href="{% url 'counselling_list' %}" class="nav-link {% if request.resolver_match.url_name == 'counselling_list' or request.resolver_match.url_name == 'counselling_detail' or request.resolver_match.url_name == 'edit_counselling_session' or request.resolver_match.url_name == 'complete_follow_up' %}active{% endif %}" {% if request.resolver_match.url_name == 'counselling_list' or request.resolver_match.url_name == 'counselling_detail' or request.resolver_match.url_name == 'edit_counselling_session' or request.resolver_match.url_name == 'complete_follow_up' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">✧</span><span>My Counselling</span></a>
+        <a href="{% url 'add_counselling_session' %}" class="nav-link {% if request.resolver_match.url_name == 'add_counselling_session' %}active{% endif %}" {% if request.resolver_match.url_name == 'add_counselling_session' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">＋</span><span>New Session</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-mark" aria-hidden="true">✦</span><p>Guiding students towards brighter futures.</p></div>
+        <form method="POST" action="{% url 'logout' %}" class="sidebar-logout-form">
+            {% csrf_token %}
+            <button type="submit" class="logout-button"><span class="logout-icon" aria-hidden="true">↪</span><span>Logout</span></button>
+        </form>
+        <div class="sidebar-footer"><strong>MiDE AURA</strong><span>Innovate. Develop. Empower.</span></div>
+    </div>
+</aside>

@@ -60,6 +60,7 @@ class CounsellingSession(models.Model):
     )
 
     follow_up_completed = models.BooleanField(default=False)
+    follow_up_reminder_sent = models.BooleanField(default=False)
 
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

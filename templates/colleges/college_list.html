@@ -1,25 +1,14 @@
+{% extends 'accounts/admin_base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
-<title>College Management | MiDE AURA</title>
+{% block title %}College Management{% endblock %}
+{% block page_heading %}College Management{% endblock %}
+{% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/college_management.css' %}">
-</head>
-<body>
-<header class="topbar">
-    <a href="{% url 'admin_dashboard' %}" class="brand" aria-label="MiDE AURA Admin Dashboard">
-        <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA">
-    </a>
-    <div class="brand-divider"></div>
-    <div class="topbar-label"><span>ADMINISTRATION</span><strong>College Management</strong></div>
-    <a href="{% url 'admin_dashboard' %}" class="back-link">← Admin Dashboard</a>
-</header>
 
-<main class="page-container">
-    <section class="page-heading">
+{% endblock %}
+{% block content %}
+<div class="admin-page-inner">
+<section class="page-heading">
         <div>
             <span class="eyebrow">INSTITUTION DIRECTORY</span>
             <h1>College Management</h1>
@@ -93,7 +82,8 @@
     </section>
 
     <footer class="page-footer"><span>© 2026 MiDE AURA. All rights reserved.</span><span>Innovate. Develop. Empower.</span></footer>
-</main>
+</div>
+{% endblock %}
+{% block extra_js %}
 <script src="{% static 'js/college_management.js' %}"></script>
-</body>
-</html>
+{% endblock %}

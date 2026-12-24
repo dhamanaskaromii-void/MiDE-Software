@@ -1,80 +1,71 @@
-
 {% load static %}
-
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>Login | MiDE-Software</title>
-
-    <link rel="stylesheet"
-          href="{% static 'css/style.css' %}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | MiDE-Software</title>
+  <link rel="stylesheet" href="{% static 'css/mide-login.css' %}">
 </head>
-
-<body class="login-page">
-
-    <main class="login-shell">
-
-        <!-- MiDE Logo -->
-        <a href="{% url 'home' %}"
-           aria-label="Return to MiDE homepage">
-
-            <img class="login-logo"
-                 src="{% static 'images/mide-logo.webp' %}"
-                 alt="MiDE logo">
-
+<body class="mide-login">
+  <main class="login-layout">
+    <section class="login-brand" aria-label="MiDE">
+      <div class="brand-art" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="brand-content">
+        <a class="brand-logo" href="{% url 'home' %}" aria-label="MiDE homepage">
+          <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE">
         </a>
-
-        <!-- Login Heading -->
-        <h1>Welcome back</h1>
-
-        <p class="login-subtitle">
-            Sign in to continue your MiDE journey.
-        </p>
-
-        <!-- Django Login Form -->
-        <form class="login-form"
-              method="POST">
-
-            {% csrf_token %}
-
-            <input type="hidden"
-                   name="next"
-                   value="{{ next }}">
-
-            <!-- Login Error -->
-            {% if form.errors %}
-                <p class="form-message error-message">
-                    Invalid username or password.
-                    Please try again.
-                </p>
-            {% endif %}
-
-            <!-- Django Username and Password Fields -->
-            {{ form.as_p }}
-
-            <!-- Submit Button -->
-            <button class="button button-primary"
-                    type="submit">
-
-                Sign in
-                <span aria-hidden="true">→</span>
-
-            </button>
-
+        <div class="brand-copy">
+          <span class="eyebrow">MiDE PORTAL</span>
+          <h2>Your journey starts here.</h2>
+          <p>Access your MiDE workspace in one place.</p>
+        </div>
+      </div>
+    </section>
+    <section class="login-panel" aria-labelledby="login-title">
+      <div class="panel-content">
+        <span class="eyebrow panel-eyebrow">ACCOUNT ACCESS</span>
+        <h1 id="login-title">Welcome back</h1>
+        <p class="login-subtitle">Sign in to continue your MiDE journey.</p>
+        <form class="login-form" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          {% if form.errors %}
+            <p class="form-message" role="alert">Invalid username or password. Please try again.</p>
+          {% endif %}
+          {{ form.as_p }}
+          <button type="submit">Sign in <span aria-hidden="true">→</span></button>
         </form>
-
-        <!-- Back to Homepage -->
-        <a class="back-home"
-           href="{% url 'home' %}">
-
-            ← Back to homepage
-
-        </a>
-
-    </main>
-
+        <div class="account-actions" aria-label="Account options">
+          <a href="{% url 'password_reset' %}">Forgot password?</a>
+          <a href="{% url 'register' %}">Create an account</a>
+        </div>
+        <a class="back-home" href="{% url 'home' %}"><span aria-hidden="true">←</span> Back to homepage</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    const passwordField = document.querySelector('.login-form input[type="password"]');
+    if (passwordField) {
+      const wrapper = document.createElement('span');
+      wrapper.className = 'password-field';
+      passwordField.parentNode.insertBefore(wrapper, passwordField);
+      wrapper.appendChild(passwordField);
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'password-toggle';
+      toggle.textContent = 'Show';
+      toggle.setAttribute('aria-label', 'Show password');
+      toggle.setAttribute('aria-pressed', 'false');
+      toggle.addEventListener('click', function () {
+        const showing = passwordField.type === 'password';
+        passwordField.type = showing ? 'text' : 'password';
+        toggle.textContent = showing ? 'Hide' : 'Show';
+        toggle.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
+        toggle.setAttribute('aria-pressed', String(showing));
+      });
+      wrapper.appendChild(toggle);
+    }
+  </script>
 </body>
 </html>

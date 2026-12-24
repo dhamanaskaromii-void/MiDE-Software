@@ -1,3 +1,5 @@
+from urllib import response
+
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth import get_user_model
@@ -173,19 +175,18 @@ class EnquiryManagementTests(TestCase):
         self.assertEqual(enquiry.status, 'NOT_INTERESTED')
         self.assertIsNone(enquiry.converted_student_id)
 
+
     def test_get_request_cannot_convert_enquiry(self):
         self.client.force_login(self.admin)
 
         response = self.client.get(
-            reverse('convert_enquiry', args=[self.enquiry_one.pk])
+        reverse('convert_enquiry', args=[self.enquiry_one.pk])
         )
 
-        self.assertRedirects(
-            response,
-            reverse('enquiry_list'),
-            fetch_redirect_response=False
-        )
+    # GET requests must be rejected.
+        self.assertEqual(response.status_code, 405)
 
+    # Verify that the enquiry was not converted.
         self.enquiry_one.refresh_from_db()
 
         self.assertEqual(self.enquiry_one.status, 'NEW')
@@ -225,3 +226,33 @@ class EnquiryManagementTests(TestCase):
         self.assertEqual(enquiry.status, 'CONVERTED')
         self.assertEqual(Student.objects.count(), initial_student_count)
         self.assertEqual(enquiry.converted_student, existing_student)
+
+class EnquiryFormValidationTests(TestCase):
+    def _data(self, **overrides):
+        data = {'full_name': 'Enquiry Form Test', 'phone': '9876543210', 'email': '', 'status': 'NEW'}
+        data.update(overrides)
+        return data
+
+    def test_enquiry_form_rejects_invalid_mobile_number(self):
+        from enquiries.forms import EnquiryForm
+        form = EnquiryForm(data=self._data(phone='1234567890'))
+        self.assertFalse(form.is_valid())
+        self.assertIn('phone', form.errors)
+
+    def test_enquiry_form_rejects_invalid_email_when_provided(self):
+        from enquiries.forms import EnquiryForm
+        form = EnquiryForm(data=self._data(email='abc@'))
+        self.assertFalse(form.is_valid())
+        self.assertIn('email', form.errors)
+
+    def test_enquiry_form_allows_blank_optional_email(self):
+        from enquiries.forms import EnquiryForm
+        form = EnquiryForm(data=self._data(email=''))
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_enquiry_form_normalizes_mobile_and_email(self):
+        from enquiries.forms import EnquiryForm
+        form = EnquiryForm(data=self._data(phone='98765-43210', email='  TEST@EXAMPLE.COM  '))
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data['phone'], '9876543210')
+        self.assertEqual(form.cleaned_data['email'], 'test@example.com')

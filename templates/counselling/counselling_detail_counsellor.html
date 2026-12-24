@@ -1,0 +1,412 @@
+
+{% extends 'accounts/counsellor_base.html' %}
+{% load static %}
+
+{% block title %}Session Details | MiDE AURA{% endblock %}
+
+{% block topbar_title %}Session Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .eyebrow {
+        color: var(--green);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+    }
+
+    .page-heading h2 {
+        font-size: 28px;
+        margin: 9px 0;
+        color: var(--ink);
+    }
+
+    .page-heading p,
+    .detail-heading p {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .page-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .add-btn,
+    .back-btn {
+        display: inline-block;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .add-btn {
+        border: none;
+        background: var(--green);
+        color: white;
+        cursor: pointer;
+    }
+
+    .add-btn:hover {
+        background: var(--deep);
+        transform: translateY(-2px);
+    }
+
+    .back-btn {
+        border: 1px solid var(--line);
+        background: white;
+        color: #47604d;
+    }
+
+    .back-btn:hover {
+        background: var(--soft);
+        color: var(--deep);
+    }
+
+    .content-card {
+        padding: 28px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+    }
+
+    .detail-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding-bottom: 24px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .detail-heading h2 {
+        font-size: 23px;
+        margin-bottom: 7px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status.scheduled {
+        background: #fff5dc;
+        color: #916400;
+    }
+
+    .status.completed {
+        background: var(--soft);
+        color: var(--deep);
+    }
+
+    .status.cancelled {
+        background: #fff0f0;
+        color: #b32626;
+    }
+
+    .status.no_show {
+        background: #f0edff;
+        color: #5c469c;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fbfefb;
+    }
+
+    .detail-item span {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .detail-item strong {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+    }
+
+    .detail-section {
+        margin-top: 25px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fbfefb;
+    }
+
+    .detail-section h3 {
+        margin-bottom: 12px;
+        color: var(--deep);
+        font-size: 15px;
+    }
+
+    .detail-section p {
+        color: #526257;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .detail-section form {
+        margin-top: 17px;
+    }
+
+    .detail-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    @media (max-width: 900px) {
+        .detail-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 760px) {
+        .page-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .page-heading h2 {
+            font-size: 24px;
+        }
+
+        .content-card {
+            padding: 18px;
+        }
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+            gap: 13px;
+        }
+
+        .detail-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .detail-footer {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+
+    <div>
+        <span class="eyebrow">COUNSELLING RECORD</span>
+        <h2>Session Details</h2>
+        <p>Complete information about this counselling session.</p>
+    </div>
+
+    <div class="page-actions">
+
+        <a href="{% url 'counselling_list' %}" class="back-btn">
+            ← Back to Sessions
+        </a>
+
+        <a href="{% url 'edit_counselling_session' session.pk %}"
+           class="add-btn">
+            Edit Session
+        </a>
+
+    </div>
+
+</section>
+
+<section class="content-card">
+
+    <div class="detail-heading">
+
+        <div>
+            <h2>{{ session.student.full_name }}</h2>
+            <p>{{ session.student.student_id }}</p>
+        </div>
+
+        <span class="status {{ session.status|lower }}">
+            {{ session.get_status_display }}
+        </span>
+
+    </div>
+
+    <div class="detail-grid">
+
+        <div class="detail-item">
+            <span>Student Email</span>
+            <strong>{{ session.student.email|default:"Not provided" }}</strong>
+        </div>
+
+        <div class="detail-item">
+            <span>Student Phone</span>
+            <strong>{{ session.student.phone|default:"Not provided" }}</strong>
+        </div>
+
+        <div class="detail-item">
+            <span>Counsellor</span>
+            <strong>
+                {{ session.counsellor.get_full_name|default:session.counsellor.username }}
+            </strong>
+        </div>
+
+        <div class="detail-item">
+            <span>Scheduled Date</span>
+            <strong>{{ session.scheduled_date|date:"d F Y" }}</strong>
+        </div>
+
+        <div class="detail-item">
+            <span>Scheduled Time</span>
+            <strong>{{ session.scheduled_time|time:"h:i A" }}</strong>
+        </div>
+
+        <div class="detail-item">
+            <span>Duration</span>
+            <strong>{{ session.duration_minutes }} minutes</strong>
+        </div>
+
+        <div class="detail-item">
+            <span>Session Mode</span>
+            <strong>{{ session.get_mode_display }}</strong>
+        </div>
+
+        <div class="detail-item">
+            <span>Location</span>
+            <strong>{{ session.location|default:"Not specified" }}</strong>
+        </div>
+
+        <div class="detail-item">
+            <span>Follow-up Date</span>
+            <strong>
+                {% if session.follow_up_date %}
+                    {{ session.follow_up_date|date:"d F Y" }}
+                {% else %}
+                    Not scheduled
+                {% endif %}
+            </strong>
+        </div>
+
+        <div class="detail-item">
+            <span>Follow-up Status</span>
+            <strong>
+                {% if session.follow_up_status == 'COMPLETED' %}
+                    Completed
+                {% elif session.follow_up_status == 'OVERDUE' %}
+                    Overdue
+                {% elif session.follow_up_status == 'PENDING' %}
+                    Pending
+                {% else %}
+                    Not Scheduled
+                {% endif %}
+            </strong>
+        </div>
+
+    </div>
+
+    {% if session.follow_up_date and not session.follow_up_completed %}
+
+    <div class="detail-section">
+
+        <h3>Follow-up Action</h3>
+
+        <p>
+            Once the follow-up has been completed, mark it as completed
+            to update the counselling record.
+        </p>
+
+        <form method="POST"
+              action="{% url 'complete_follow_up' session.pk %}">
+
+            {% csrf_token %}
+
+            <button type="submit" class="add-btn">
+                Mark Follow-up as Completed
+            </button>
+
+        </form>
+
+    </div>
+
+    {% elif session.follow_up_completed %}
+
+    <div class="detail-section">
+
+        <h3>Follow-up Completed</h3>
+
+        <p>
+            This follow-up has already been marked as completed.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+    <div class="detail-section">
+        <h3>Discussion Notes</h3>
+        <p>
+            {{ session.discussion_notes|default:"No discussion notes recorded."|linebreaksbr }}
+        </p>
+    </div>
+
+    <div class="detail-section">
+        <h3>Guidance Provided</h3>
+        <p>
+            {{ session.guidance_provided|default:"No guidance recorded."|linebreaksbr }}
+        </p>
+    </div>
+
+    <div class="detail-section">
+        <h3>Session Outcome</h3>
+        <p>
+            {{ session.outcome|default:"No outcome recorded."|linebreaksbr }}
+        </p>
+    </div>
+
+    <div class="detail-footer">
+
+        <small>
+            Created: {{ session.created_at|date:"d M Y, h:i A" }}
+        </small>
+
+        <small>
+            Last Updated: {{ session.updated_at|date:"d M Y, h:i A" }}
+        </small>
+
+    </div>
+
+</section>
+
+{% endblock %}

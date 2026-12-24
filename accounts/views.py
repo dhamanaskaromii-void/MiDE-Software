@@ -12,6 +12,7 @@ from accounts.forms import (
     CounsellorForm,
     CounsellorCreateForm,
     CounsellorPasswordForm,
+    StudentRegistrationForm,
 )
 from students.models import Student
 from enquiries.models import Enquiry
@@ -19,6 +20,18 @@ from counselling.models import CounsellingSession
 from django.utils import timezone
 
 User = get_user_model()
+
+
+def register_account(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    form = StudentRegistrationForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        user = form.save()
+        from django.contrib.auth import login
+        login(request, user)
+        return redirect('student_dashboard')
+    return render(request, 'accounts/register.html', {'form': form})
 
 
 @login_required

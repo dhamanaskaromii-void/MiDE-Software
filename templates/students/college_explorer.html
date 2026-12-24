@@ -1,0 +1,252 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Explorer | MiDE AURA</title>
+    <style>
+/* MiDE AURA - Student College Explorer & Career Guidance */
+:root {
+    --green-950: #07552b;
+    --green-900: #08632f;
+    --green-800: #0b773b;
+    --green-700: #138b49;
+    --green-100: #eaf6ee;
+    --green-50: #f3faf5;
+    --ink: #1c2d25;
+    --muted: #7b8580;
+    --line: #e4ebe6;
+    --surface: #ffffff;
+    --page: #f7faf7;
+    --navy: #172e59;
+    --shadow: 0 12px 30px rgba(20, 65, 39, .07);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); background: var(--page); font-family: Inter, "Segoe UI", Arial, sans-serif; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; }
+.app-shell { min-height: 100vh; }
+.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 30; width: 300px; display: flex; flex-direction: column; padding: 28px 20px 18px; background: #fff; border-right: 1px solid #e9eeea; }
+.brand { height: 122px; display: flex; align-items: flex-start; justify-content: center; margin-bottom: 16px; }
+.brand img { display: block; width: 132px; height: 112px; object-fit: contain; }
+.sidebar-label { margin: 4px 12px 18px; color: #9aa39e; font-size: 12px; font-weight: 800; letter-spacing: .09em; }
+.sidebar-nav { display: grid; gap: 7px; }
+.nav-link { min-height: 56px; display: flex; align-items: center; gap: 15px; padding: 0 16px; border-radius: 12px; color: #525d57; font-size: 15px; font-weight: 650; transition: .2s ease; }
+.nav-link:hover { color: var(--green-800); background: #f3f9f4; }
+.nav-link.active { color: var(--green-800); background: #eaf6ee; box-shadow: inset 3px 0 0 var(--green-700); }
+.nav-icon { width: 22px; text-align: center; font-size: 19px; color: currentColor; }
+.sidebar-bottom { margin-top: auto; }
+.sidebar-motto { display: flex; align-items: flex-start; gap: 12px; padding: 20px 12px 26px; border-top: 1px solid var(--line); color: #244b35; }
+.sidebar-motto > span { color: var(--green-700); font-size: 21px; }
+.sidebar-motto strong, .sidebar-motto small, .sidebar-footer strong, .sidebar-footer small { display: block; }
+.sidebar-motto strong { font-size: 13px; }
+.sidebar-motto small { margin-top: 8px; color: #858e89; font-size: 12px; }
+.signout-link { min-height: 54px; display: flex; justify-content: center; align-items: center; gap: 10px; border: 1px solid #f0dddd; border-radius: 11px; background: #fff8f7; color: #b74444; font-weight: 700; font-size: 14px; }
+.signout-link:hover { background: #fff0ee; }
+.signout-link span { font-size: 20px; }
+.sidebar-footer { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; }
+.sidebar-footer strong { color: #216a47; font-size: 17px; letter-spacing: .02em; }
+.sidebar-footer small { margin-top: 6px; color: #929a95; font-size: 12px; }
+.main-content { min-height: 100vh; margin-left: 300px; padding: 28px clamp(24px, 4vw, 66px) 22px; }
+.topbar { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+.page-heading h1 { margin: 0; color: #172c23; font-size: 25px; font-weight: 800; letter-spacing: -.025em; }
+.page-heading p { margin: 7px 0 0; color: var(--muted); font-size: 14px; }
+.topbar-user { display: flex; align-items: center; gap: 14px; }
+.portal-pill { padding: 10px 16px; border-radius: 30px; background: var(--green-100); color: var(--green-800); font-size: 13px; font-weight: 750; }
+.user-avatar { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--green-700); color: white; font-size: 17px; font-weight: 750; }
+.menu-toggle { display: none; }
+.eyebrow { display: block; color: var(--green-800); font-size: 11px; font-weight: 850; letter-spacing: .11em; }
+.eyebrow-light { color: #c7f0d4; }
+.career-hero, .college-summary { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; min-height: 290px; padding: 42px 48px; border-radius: 17px; background: linear-gradient(112deg, #07552b 0%, #087336 55%, #168b43 100%); color: #fff; box-shadow: 0 14px 28px rgba(8, 92, 44, .12); }
+.career-hero-copy { position: relative; z-index: 1; max-width: 650px; }
+.career-hero h2 { margin: 13px 0 12px; font-size: clamp(27px, 3vw, 37px); line-height: 1.2; }
+.career-hero p { max-width: 650px; margin: 0 0 25px; color: #e0f0e5; font-size: 15px; line-height: 1.8; }
+.primary-button { display: inline-flex; align-items: center; gap: 16px; padding: 13px 19px; border-radius: 9px; background: #fff; color: var(--green-900); font-size: 14px; font-weight: 800; transition: .2s; }
+.primary-button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px #003d203d; }
+.primary-button span { font-size: 19px; }
+.career-hero-mark { position: absolute; right: 7%; color: #ffffff20; font-size: 190px; font-weight: 300; }
+.content-section, .filter-section { margin-top: 36px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 19px; }
+.section-heading h2, .filter-section h2 { margin: 7px 0 0; color: #1b3025; font-size: 23px; letter-spacing: -.02em; }
+.section-heading > span, .count-pill { padding: 8px 13px; border-radius: 30px; background: var(--green-100); color: var(--green-800); font-size: 12px; font-weight: 750; white-space: nowrap; }
+.career-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.career-card, .college-card, .filter-section, .available-course-card { border: 1px solid #e8eee9; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
+.career-card { padding: 23px; transition: transform .2s, box-shadow .2s; }
+.career-card:hover, .college-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(20, 65, 39, .11); }
+.career-icon, .college-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 13px; background: var(--green-100); color: var(--green-800); font-size: 23px; }
+.career-card h3, .college-card h3 { margin: 17px 0 9px; color: #1c3025; font-size: 18px; }
+.career-card p, .college-description { color: #758079; font-size: 13px; line-height: 1.7; }
+.career-card h4, .course-section h4 { margin: 19px 0 10px; color: #31453a; font-size: 13px; }
+.career-card ul { margin: 0; padding-left: 19px; color: #5f6e64; font-size: 13px; line-height: 1.9; }
+.available-course-list { display: grid; gap: 12px; }
+.available-course-card { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 17px 20px; }
+.course-main { display: flex; align-items: center; gap: 14px; }
+.course-symbol { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 11px; background: var(--green-50); color: var(--green-800); font-size: 20px; }
+.available-course-card h3 { margin: 0 0 5px; font-size: 15px; }
+.available-course-card p { margin: 0; color: var(--muted); font-size: 13px; }
+.course-level, .college-type { padding: 7px 11px; border-radius: 20px; background: #fff5e8; color: #a66b22; font-size: 11px; font-weight: 750; }
+.guidance-note { display: flex; gap: 15px; margin-top: 30px; padding: 22px; border: 1px solid #dceee1; border-radius: 13px; background: #f0f8f2; }
+.note-icon { flex: 0 0 30px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #d9efdf; color: var(--green-800); font-weight: 800; }
+.guidance-note h3 { margin: 2px 0 8px; color: #235237; font-size: 15px; }
+.guidance-note p { margin: 6px 0 0; color: #627368; font-size: 13px; line-height: 1.7; }
+footer { padding: 30px 0 8px; color: #89938d; text-align: center; font-size: 12px; }
+.college-summary { min-height: 190px; padding: 32px 40px; }
+.college-summary p { margin: 8px 0 0; color: #e1f1e5; font-size: 14px; }
+.college-summary h2 { margin: 3px 0; font-size: 42px; }
+.college-summary small { color: #c7e5d0; font-size: 12px; }
+.summary-icon { color: #ffffff24; font-size: 115px; line-height: 1; }
+.filter-section { padding: 24px; }
+.filter-heading { margin-bottom: 17px; }
+.filter-heading p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+.filter-form { display: grid; grid-template-columns: minmax(220px, 1.5fr) minmax(160px, 1fr) minmax(160px, 1fr) auto; align-items: end; gap: 13px; }
+.filter-form label { display: grid; gap: 8px; color: #46584c; font-size: 12px; font-weight: 700; }
+.filter-form input, .filter-form select { width: 100%; height: 45px; padding: 0 13px; outline: none; border: 1px solid #dfe8e1; border-radius: 8px; background: #fff; color: #34443a; font-size: 13px; }
+.filter-form input:focus, .filter-form select:focus { border-color: #269657; box-shadow: 0 0 0 3px #15964b18; }
+.filter-actions { display: flex; align-items: center; gap: 12px; }
+.search-button { height: 45px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--green-800); color: #fff; font-size: 13px; font-weight: 750; cursor: pointer; }
+.search-button:hover { background: var(--green-950); }
+.reset-button { color: #68766d; font-size: 13px; font-weight: 700; }
+.college-results { margin-top: 35px; }
+.college-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.college-card { padding: 22px; transition: .2s ease; }
+.college-card-header { display: flex; align-items: center; justify-content: space-between; }
+.college-card h3 { margin: 16px 0 8px; font-size: 18px; line-height: 1.4; }
+.college-location { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--green-800); font-size: 12px; font-weight: 650; }
+.college-description { margin: 13px 0; }
+.course-section { margin-top: 17px; padding-top: 3px; border-top: 1px solid #edf1ed; }
+.course-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #f0f3f0; }
+.course-item:last-child { border-bottom: 0; }
+.course-item strong, .course-item small { display: block; }
+.course-item strong { color: #34473b; font-size: 13px; }
+.course-item small { margin-top: 5px; color: #8a948e; font-size: 11px; }
+.course-fee { color: #9b692d; font-size: 11px; font-weight: 750; text-align: right; white-space: nowrap; }
+.no-course { color: var(--muted); font-size: 12px; }
+.college-link { display: inline-flex; align-items: center; gap: 9px; margin-top: 15px; padding: 10px 13px; border-radius: 8px; background: var(--green-100); color: var(--green-800); font-size: 12px; font-weight: 800; }
+.college-link:hover { background: #dff0e4; }
+.empty-state { grid-column: 1 / -1; padding: 40px 20px; border: 1px dashed #cddfd1; border-radius: 13px; background: #fff; text-align: center; }
+.empty-state h3 { margin: 12px 0 7px; color: #30483a; }
+.empty-state p { margin: 0; color: var(--muted); font-size: 13px; }
+.empty-icon { color: var(--green-700); font-size: 36px; }
+.sidebar-overlay { display: none; }
+@media (max-width: 1100px) {
+    .sidebar { width: 255px; }
+    .main-content { margin-left: 255px; padding-inline: 28px; }
+    .career-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+    .sidebar { width: 285px; transform: translateX(-100%); transition: transform .25s ease; box-shadow: 15px 0 35px #0a2b171a; }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.show { position: fixed; inset: 0; z-index: 20; display: block; background: #10221870; }
+    .main-content { margin-left: 0; padding: 18px 17px 20px; }
+    .topbar { justify-content: flex-start; gap: 12px; margin-bottom: 22px; }
+    .menu-toggle { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--green-800); font-size: 19px; cursor: pointer; }
+    .page-heading { flex: 1; min-width: 0; }
+    .page-heading h1 { font-size: 20px; }
+    .page-heading p { max-width: 260px; font-size: 12px; line-height: 1.45; }
+    .portal-pill { display: none; }
+    .user-avatar { width: 38px; height: 38px; }
+    .career-hero { min-height: 300px; padding: 30px 24px; }
+    .career-hero-mark { right: -4%; font-size: 135px; }
+    .career-hero p { max-width: 95%; font-size: 13px; }
+    .career-grid, .college-grid { grid-template-columns: 1fr; }
+    .filter-form { grid-template-columns: 1fr; }
+    .filter-actions { justify-content: flex-start; }
+    .college-summary { min-height: 165px; padding: 25px; }
+    .summary-icon { font-size: 85px; }
+    .section-heading { align-items: flex-start; }
+    .section-heading h2, .filter-section h2 { font-size: 20px; }
+}
+@media (max-width: 430px) {
+    .main-content { padding-inline: 13px; }
+    .topbar { gap: 9px; }
+    .page-heading h1 { font-size: 18px; }
+    .page-heading p { font-size: 11px; }
+    .career-hero { padding: 26px 20px; }
+    .career-hero h2 { font-size: 26px; }
+    .career-hero-mark { opacity: .55; }
+    .section-heading { flex-direction: column; align-items: flex-start; }
+    .available-course-card { align-items: flex-start; }
+    .course-level { white-space: nowrap; }
+    .filter-section { padding: 18px; }
+    .course-item { align-items: flex-start; }
+}
+
+    </style>
+    <link rel="stylesheet" href="{% static 'css/student_sidebar_shared.css' %}">
+
+</head>
+<body>
+<div class="app-shell">
+ {% include 'students/includes/student_sidebar.html' with active_page='colleges' %}
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open student menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+            <div class="page-heading">
+                <h1>College Explorer</h1>
+                <p>Discover colleges and explore available courses to plan your admission journey.</p>
+            </div>
+            <div class="topbar-user"><span class="portal-pill">Student Portal</span><span class="user-avatar">{{ request.user.first_name|default:request.user.username|first|upper }}</span></div>
+        </header>
+
+        <section class="college-summary">
+            <div><span class="eyebrow eyebrow-light">YOUR NEXT STEP</span><p>Available Colleges</p><h2>{{ total_colleges }}</h2><small>Explore institutions and their courses</small></div>
+            <div class="summary-icon" aria-hidden="true">⌂</div>
+        </section>
+
+        <section class="filter-section">
+            <div class="section-heading filter-heading"><div><span class="eyebrow">MAKE AN INFORMED CHOICE</span><h2>Find Your College</h2><p>Search and narrow down colleges based on your preferences.</p></div></div>
+            <form method="GET" class="filter-form">
+                <label class="search-field"><span>Search</span><input type="search" name="q" value="{{ search_query }}" placeholder="College, city or course..."></label>
+                <label><span>Course Level</span><select name="level">
+                    <option value="">All Course Levels</option>
+                    <option value="UG" {% if selected_level == 'UG' %}selected{% endif %}>Undergraduate</option>
+                    <option value="PG" {% if selected_level == 'PG' %}selected{% endif %}>Postgraduate</option>
+                    <option value="DIPLOMA" {% if selected_level == 'DIPLOMA' %}selected{% endif %}>Diploma</option>
+                </select></label>
+                <label><span>College Type</span><select name="type">
+                    <option value="">All College Types</option>
+                    <option value="ENGINEERING" {% if selected_type == 'ENGINEERING' %}selected{% endif %}>Engineering</option>
+                    <option value="PHARMACY" {% if selected_type == 'PHARMACY' %}selected{% endif %}>Pharmacy</option>
+                    <option value="BOTH" {% if selected_type == 'BOTH' %}selected{% endif %}>Engineering &amp; Pharmacy</option>
+                    <option value="OTHER" {% if selected_type == 'OTHER' %}selected{% endif %}>Other</option>
+                </select></label>
+                <div class="filter-actions"><button type="submit" class="search-button">Search Colleges</button><a href="/students/colleges/" class="reset-button">Reset</a></div>
+            </form>
+        </section>
+
+        <section class="content-section college-results">
+            <div class="section-heading"><div><span class="eyebrow">EXPLORE YOUR OPTIONS</span><h2>Colleges to Explore</h2></div><span class="count-pill">{{ total_colleges }} colleges found</span></div>
+            <div class="college-grid">
+                {% for college in colleges %}
+                    <article class="college-card">
+                        <div class="college-card-header"><div class="college-icon">⌂</div><span class="college-type">{{ college.get_college_type_display }}</span></div>
+                        <h3>{{ college.name }}</h3>
+                        <p class="college-location"><span>⌖</span>{{ college.city }}, {{ college.district }}</p>
+                        {% if college.description %}<p class="college-description">{{ college.description|truncatewords:25 }}</p>{% endif %}
+                        <div class="course-section"><h4>Available Courses</h4>
+                            {% for course in college.courses.all %}
+                                {% if course.is_active %}
+                                    <div class="course-item"><div><strong>{{ course.name }}</strong><small>{{ course.get_level_display }} · {{ course.duration_years }} years</small></div>
+                                    {% if course.annual_fees %}<span class="course-fee">₹{{ course.annual_fees|floatformat:0 }}/year</span>{% else %}<span class="course-fee">Fee unavailable</span>{% endif %}</div>
+                                {% endif %}
+                            {% empty %}<p class="no-course">No courses currently listed.</p>{% endfor %}
+                        </div>
+                        {% if college.website %}<a href="{{ college.website }}" target="_blank" rel="noopener noreferrer" class="college-link">Visit College Website <span>↗</span></a>{% endif %}
+                    </article>
+                {% empty %}
+                    <div class="empty-state"><div class="empty-icon">⌂</div><h3>No colleges found</h3><p>Try changing your search or filters.</p></div>
+                {% endfor %}
+            </div>
+        </section>
+        <footer>© {% now "Y" %} MiDE AURA · Education intelligence. Better decisions.</footer>
+    </main>
+</div>
+<script src="{% static 'js/student_dashboard.js' %}"></script>
+</body>
+</html>

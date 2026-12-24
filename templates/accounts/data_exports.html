@@ -1,0 +1,73 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Data Exports | MiDE AURA{% endblock %}
+{% block page_heading %}Data Export Centre{% endblock %}
+
+{% block extra_css %}
+<style>
+.data-export-page { max-width: 1120px; margin: 0 auto; }
+.export-intro { margin: 0 0 24px; color: #64748b; line-height: 1.65; }
+.export-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+.export-count-card, .export-card { background: #fff; border: 1px solid #e5eaf0; border-radius: 16px; padding: 22px; }
+.export-count-card span { display: block; color: #64748b; font-size: .9rem; }
+.export-count-card strong { display: block; margin-top: 7px; color: #172b4d; font-size: 1.8rem; }
+.export-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.export-card h3 { margin: 0 0 8px; color: #172b4d; }
+.export-card p { color: #64748b; line-height: 1.6; min-height: 48px; }
+.export-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.export-button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 15px; border-radius: 9px; background: #126b50; color: #fff; text-decoration: none; font-weight: 600; font-size: .9rem; }
+.export-button.secondary { background: #eef4f2; color: #145c49; }
+.export-button:hover { filter: brightness(.95); }
+.export-note { margin-top: 20px; padding: 15px 17px; border-radius: 12px; background: #f5f8fb; color: #536273; line-height: 1.6; font-size: .9rem; }
+@media (max-width: 700px) { .export-grid, .export-counts { grid-template-columns: 1fr; } .export-card p { min-height: 0; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-page-inner data-export-page">
+    <section class="welcome-section">
+        <div>
+            <p class="section-eyebrow">ADMINISTRATION</p>
+            <h2>Data Export Centre</h2>
+            <p class="welcome-description">Download the latest student and counsellor records for institute reporting and retrieval.</p>
+        </div>
+    </section>
+
+    <p class="export-intro">Exports are generated directly from the current MiDE AURA database whenever you download them. The database remains the primary source of truth; no separate server-side spreadsheet is maintained.</p>
+
+    <section class="export-counts" aria-label="Available records">
+        <div class="export-count-card"><span>Student records</span><strong>{{ student_count }}</strong></div>
+        <div class="export-count-card"><span>Counsellor accounts</span><strong>{{ counsellor_count }}</strong></div>
+    </section>
+
+    <section class="export-grid" aria-label="Individual data exports">
+        <article class="export-card">
+            <h3>Student Records</h3>
+            <p>Includes student identity, contact, guardian, academic, admission status, course preferences, assigned counsellor and linked login-account status.</p>
+            <div class="export-actions">
+                <a class="export-button" href="{% url 'export_students_csv' %}">Download CSV</a>
+                <a class="export-button secondary" href="{% url 'export_students_xlsx' %}">Download Excel</a>
+            </div>
+        </article>
+        <article class="export-card">
+            <h3>Counsellor Records</h3>
+            <p>Includes counsellor account ID, username, name, email, active status, assigned-student count and account activity dates.</p>
+            <div class="export-actions">
+                <a class="export-button" href="{% url 'export_counsellors_csv' %}">Download CSV</a>
+                <a class="export-button secondary" href="{% url 'export_counsellors_xlsx' %}">Download Excel</a>
+            </div>
+        </article>
+    </section>
+
+    <section class="export-card" style="margin-top:18px">
+        <h3>Complete Data Workbook</h3>
+        <p>Download one Excel workbook containing two separate worksheets: <strong>Students</strong> and <strong>Counsellors</strong>.</p>
+        <div class="export-actions">
+            <a class="export-button" href="{% url 'export_all_xlsx' %}">Download Complete Excel Workbook</a>
+        </div>
+    </section>
+
+    <div class="export-note"><strong>Privacy reminder:</strong> These files contain personal information. Store them only in institute-approved locations, share them only with authorised staff, and delete unnecessary local copies. Passwords and password hashes are never included.</div>
+</div>
+{% endblock %}

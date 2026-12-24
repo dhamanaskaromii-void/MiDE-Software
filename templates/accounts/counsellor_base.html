@@ -1,0 +1,108 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+
+    <title>{% block title %}Counsellor Portal | MiDE AURA{% endblock %}</title>
+
+    <!-- Shared Counsellor Styles -->
+    <link rel="stylesheet" href="{% static 'css/counsellor_dashboard.css' %}">
+
+    <!-- Page-specific CSS -->
+    {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/responsive_layout.css' %}?v=20261224">
+    <link rel="stylesheet" href="{% static 'css/counsellor_pages.css' %}?v=20261224">
+</head>
+
+<body class="counsellor-page counsellor-page-{{ request.resolver_match.url_name|default:'page' }}">
+
+<div class="dashboard-layout">
+
+    <!-- SHARED COUNSELLOR SIDEBAR -->
+    {% include 'accounts/includes/counsellor_sidebar.html' %}
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- SHARED TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle"
+                        id="menuToggle"
+                        type="button"
+                        aria-label="Open navigation"
+                        aria-controls="sidebar"
+                        aria-expanded="false">
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                </button>
+
+                <div>
+                    <span class="topbar-eyebrow">COUNSELLOR PORTAL</span>
+                    <h1>{% block topbar_title %}Dashboard{% endblock %}</h1>
+                </div>
+
+            </div>
+
+
+<div class="topbar-right">
+
+    <!-- NOTIFICATION BELL -->
+    <a href="{% url 'notifications:notification_list' %}"
+       class="notification-bell"
+       aria-label="{% if unread_notification_count %}{{ unread_notification_count }} unread notifications{% else %}Notifications{% endif %}">
+
+        <span class="bell-icon">🔔</span>
+
+        {% if unread_notification_count > 0 %}
+            <span class="notification-count" aria-hidden="true">
+                {% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}
+            </span>
+        {% endif %}
+
+    </a>
+
+    <!-- CURRENT DATE -->
+    <div class="current-date">
+        <span class="date-icon">◷</span>
+        <span id="currentDateTime">Loading date...</span>
+    </div>
+
+    <!-- USER AVATAR -->
+    <div class="topbar-avatar">
+        {{ request.user.username|first|upper }}
+    </div>
+
+</div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+            {% block content %}
+            {% endblock %}
+        </div>
+
+    </main>
+
+</div>
+
+<!-- SHARED SIDEBAR JAVASCRIPT -->
+<script src="{% static 'js/counsellor_sidebar.js' %}"></script>
+
+<!-- PAGE-SPECIFIC JAVASCRIPT -->
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

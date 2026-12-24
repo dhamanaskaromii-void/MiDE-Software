@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>{% block title %}Admin Portal | MiDE AURA{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/admin_shared_layout.css' %}">
+{% block extra_css %}{% endblock %}
+<link rel="stylesheet" href="{% static 'css/responsive_layout.css' %}?v=20261224">
+<link rel="stylesheet" href="{% static 'css/role_dashboard_mobile.css' %}?v=20261224">
+
+</head>
+<body class="admin-shell-body admin-dashboard-page">
+<div class="admin-layout">
+  {% include 'accounts/includes/admin_sidebar.html' %}
+  <div class="admin-main-area">
+    <header class="admin-topbar">
+      <div class="admin-topbar-left">
+        <button class="admin-menu-toggle" id="adminMenuToggle" type="button" aria-label="Open navigation" aria-controls="adminSidebar" aria-expanded="false">☰</button>
+        <div class="admin-topbar-heading"><span>ADMINISTRATION</span><strong>{% block page_heading %}MiDE AURA Admin Portal{% endblock %}</strong></div>
+      </div>
+      <div class="admin-topbar-actions">
+        <a class="admin-notification-link" href="{% url 'notifications:notification_list' %}" aria-label="{% if unread_notification_count %}{{ unread_notification_count }} unread notifications{% else %}Notifications{% endif %}" title="Notifications">
+          <svg class="admin-bell-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="admin-notification-text">Notifications</span>
+          {% if unread_notification_count %}<span class="admin-notification-count" aria-hidden="true">{% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}</span>{% endif %}
+        </a>
+        <span class="admin-user-avatar" aria-label="Signed in as {{ request.user.username }}">{{ request.user.username|first|upper }}</span>
+      </div>
+    </header>
+    <main class="admin-page-content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+<script src="{% static 'js/admin_shared_layout.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,52 +1,14 @@
+{% extends 'accounts/admin_base.html' %}
 {% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_heading %}{{ title }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/course_management.css' %}">
 
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>{{ title }} | MiDE AURA</title>
-
-    <link rel="stylesheet"
-          href="{% static 'css/course_management.css' %}">
-</head>
-
-<body>
-
-    <!-- Header -->
-
-    <header class="topbar">
-
-        <a href="{% url 'admin_dashboard' %}" class="brand">
-
-            <img src="{% static 'images/mide-logo.webp' %}"
-                 alt="MiDE AURA Logo">
-
-        </a>
-
-        <div class="topbar-label">
-
-            <span>ADMINISTRATION</span>
-            <strong>Course Management</strong>
-
-        </div>
-
-        <a href="{% url 'course_list' %}" class="back-link">
-            ← Back to Courses
-        </a>
-
-    </header>
-
-
-    <!-- Main Content -->
-
-    <main class="container">
-
-        <section class="page-heading">
+{% endblock %}
+{% block content %}
+<div class="admin-page-inner">
+<section class="page-heading">
 
             <div>
 
@@ -168,18 +130,5 @@
             </form>
 
         </section>
-
-    </main>
-
-
-    <footer class="footer">
-
-        <p>
-            © 2026 MiDE AURA | Modern Institute and Counselling
-        </p>
-
-    </footer>
-
-</body>
-
-</html>
+</div>
+{% endblock %}

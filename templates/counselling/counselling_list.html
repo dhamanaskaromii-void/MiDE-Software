@@ -1,36 +1,14 @@
+{% extends 'accounts/admin_base.html' %}
 {% load static %}
+{% block title %}Counselling Management{% endblock %}
+{% block page_heading %}Counselling Management{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/counselling_management.css' %}">
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Counselling Management | MiDE AURA</title>
-    <link rel="stylesheet" href="{% static 'css/counselling_management.css' %}">
-</head>
-
-<body>
-
-<header class="topbar">
-    <a href="{% url 'admin_dashboard' %}" class="brand">
-        <img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA">
-    </a>
-
-    <div class="topbar-label">
-        <span>STUDENT SERVICES</span>
-        <strong>Counselling Management</strong>
-    </div>
-
-    {% if request.user.role == 'COUNSELLOR' %}
-        <a href="{% url 'counsellor_dashboard' %}" class="back-link">← Dashboard</a>
-    {% else %}
-        <a href="{% url 'admin_dashboard' %}" class="back-link">← Dashboard</a>
-    {% endif %}
-</header>
-
-<main class="container">
-
-    <section class="page-heading">
+{% endblock %}
+{% block content %}
+<div class="admin-page-inner">
+<section class="page-heading">
         <div>
             <span class="eyebrow">STUDENT GUIDANCE</span>
             <h1>Counselling Sessions</h1>
@@ -171,12 +149,5 @@
         </div>
 
     </section>
-
-</main>
-
-<footer class="footer">
-    © {% now "Y" %} MiDE AURA | Online Admission & College Counselling Management System
-</footer>
-
-</body>
-</html>
+</div>
+{% endblock %}

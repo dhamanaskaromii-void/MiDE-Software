@@ -151,3 +151,64 @@ class StudentAccessTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+class StudentFormValidationTests(TestCase):
+
+    def test_student_form_rejects_invalid_mobile_number(self):
+        from students.forms import StudentForm
+
+        form = StudentForm(data={
+            'full_name': 'Form Test',
+            'phone': '1234567890',
+            'email': 'valid@example.com',
+            'state': 'Maharashtra',
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('phone', form.errors)
+
+    def test_student_form_rejects_invalid_email(self):
+        from students.forms import StudentForm
+
+        form = StudentForm(data={
+            'full_name': 'Form Test',
+            'phone': '9876543210',
+            'email': 'abc@',
+            'state': 'Maharashtra',
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('email', form.errors)
+
+    def test_student_profile_form_uses_same_mobile_validation(self):
+        from students.forms import StudentProfileForm
+
+        form = StudentProfileForm(data={
+            'full_name': 'Form Test',
+            'phone': '987654321',
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('phone', form.errors)
+
+    def test_student_form_normalizes_formatted_mobile_number(self):
+        from students.forms import StudentForm
+
+        form = StudentForm(data={
+            'full_name': 'Form Test',
+            'phone': '+919876543210',
+            'email': '  TEST@EXAMPLE.COM  ',
+            'state': 'Maharashtra',
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+        self.assertEqual(
+            form.cleaned_data['phone'],
+            '9876543210'
+        )
+
+        self.assertEqual(
+            form.cleaned_data['email'],
+            'test@example.com'
+        )

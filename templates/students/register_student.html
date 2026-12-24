@@ -1,17 +1,9 @@
-
+{% extends 'accounts/admin_base.html' %}
 {% load static %}
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#ffffff">
-
-    <title>Register Student | MiDE AURA</title>
-
-    <style>
+{% block title %}Register Student{% endblock %}
+{% block page_heading %}Register Student{% endblock %}
+{% block extra_css %}
+<style>
         /* =================================
            GLOBAL STYLING
         ================================= */
@@ -492,43 +484,10 @@
             }
         }
     </style>
-
-</head>
-
-<body>
-
-    <!-- =================================
-         EXACT COUNSELLING MANAGEMENT NAVBAR
-    ================================= -->
-
-    <header class="topbar">
-
-        <a href="{% url 'admin_dashboard' %}" class="brand">
-            <img
-                src="{% static 'images/mide-logo.webp' %}"
-                alt="MiDE AURA"
-            >
-        </a>
-
-        <div class="topbar-label">
-            <span>STUDENT SERVICES</span>
-            <strong>Student Registration</strong>
-        </div>
-
-        <a href="{% url 'admin_dashboard' %}" class="back-link">
-            ← Dashboard
-        </a>
-
-    </header>
-
-
-    <!-- =================================
-         MAIN CONTENT
-    ================================= -->
-
-    <main class="page-container">
-
-        <section class="page-heading">
+{% endblock %}
+{% block content %}
+<div class="admin-page-inner">
+<section class="page-heading">
 
             <span class="eyebrow">STUDENT MANAGEMENT</span>
 
@@ -615,28 +574,10 @@
             </form>
 
         </section>
-
-    </main>
-
-
-    <!-- =================================
-         FOOTER
-    ================================= -->
-
-    <footer class="page-footer">
-
-        <span>© {% now "Y" %} MiDE AURA. All rights reserved.</span>
-
-        <span>Innovate. Develop. Empower.</span>
-
-    </footer>
-
-
-    <!-- =================================
-         JAVASCRIPT
-    ================================= -->
-
-    <script>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
 
         document.addEventListener('DOMContentLoaded', function () {
 
@@ -695,6 +636,4 @@
         });
 
     </script>
-
-</body>
-</html>
+{% endblock %}

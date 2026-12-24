@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="{% block meta_description %}MiDE AURA Student Portal{% endblock %}">
+<title>{% block title %}Student Portal{% endblock %} | MiDE AURA</title>
+<link rel="stylesheet" href="{% static 'css/student_base.css' %}">
+<link rel="stylesheet" href="{% static 'css/student_sidebar_shared.css' %}">
+{% block extra_css %}{% endblock %}
+<link rel="stylesheet" href="{% static 'css/responsive_layout.css' %}?v=20261224">
+</head>
+<body>
+<div class="dashboard-layout">
+<div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+{% include 'students/includes/student_sidebar.html' with active_page=active_page %}
+<main class="main-content">
+{% block topbar %}{% endblock %}
+{% block content %}{% endblock %}
+</main>
+</div>
+<script src="{% static 'js/student_sidebar.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

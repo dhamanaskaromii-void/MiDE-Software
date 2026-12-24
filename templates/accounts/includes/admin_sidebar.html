@@ -1,0 +1,19 @@
+{% load static %}
+<div class="admin-sidebar-overlay" id="adminSidebarOverlay"></div>
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Admin sidebar">
+  <a class="admin-sidebar-brand" href="{% url 'admin_dashboard' %}" aria-label="MiDE AURA Admin Dashboard"><img src="{% static 'images/mide-logo.webp' %}" alt="MiDE AURA"></a>
+  <p class="admin-sidebar-label">ADMIN MENU</p>
+  <nav class="admin-sidebar-nav">
+    <a href="{% url 'admin_dashboard' %}" class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"><span>▦</span>Dashboard</a>
+    <a href="{% url 'enquiry_list' %}" class="{% if request.resolver_match.url_name in 'enquiry_list add_enquiry edit_enquiry delete_enquiry convert_enquiry' %}active{% endif %}"><span>☷</span>Enquiries</a>
+    <a href="{% url 'college_list' %}" class="{% if request.resolver_match.url_name in 'college_list add_college edit_college delete_college' %}active{% endif %}"><span>⌂</span>Colleges</a>
+    <a href="{% url 'course_list' %}" class="{% if request.resolver_match.url_name in 'course_list add_course edit_course delete_course' %}active{% endif %}"><span>▤</span>Courses</a>
+    <a href="{% url 'register_student' %}" class="{% if request.resolver_match.url_name == 'register_student' %}active{% endif %}"><span>♙</span>Register Student</a>
+    <a href="{% url 'counsellor_list' %}" class="{% if request.resolver_match.url_name in 'counsellor_list add_counsellor edit_counsellor reset_counsellor_password toggle_counsellor_status' %}active{% endif %}"><span>♟</span>Counsellors</a>
+    <a href="{% url 'data_export_center' %}" class="{% if request.resolver_match.url_name in 'data_export_center export_students_csv export_counsellors_csv export_students_xlsx export_counsellors_xlsx export_all_xlsx' %}active{% endif %}"><span>⇩</span>Data Exports</a>
+    <a href="{% url 'counselling_list' %}" class="{% if request.resolver_match.url_name in 'counselling_list add_counselling_session counselling_detail edit_counselling_session' %}active{% endif %}"><span>✧</span>Counselling</a>
+    <a href="{% url 'application_list' %}" class="{% if request.resolver_match.url_name in 'application_list application_create application_detail application_update' %}active{% endif %}"><span>▣</span>Admissions</a>
+    <a href="{% url 'notifications:notification_list' %}" class="{% if request.resolver_match.app_name == 'notifications' %}active{% endif %}"><svg class="admin-bell-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>Notifications</a>
+  </nav>
+  <div class="admin-sidebar-bottom"><p>Making better education decisions, one student at a time.</p><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">↪ &nbsp; Logout</button></form><small>MiDE AURA · Innovate. Develop. Empower.</small></div>
+</aside>

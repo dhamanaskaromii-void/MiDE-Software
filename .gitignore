@@ -49,3 +49,24 @@ test_audit.txt
 
 # Temporary project audit files
 *_audit*.txt
+# Temporary duplicate project and patch archives
+/MiDE-Software/
+/MiDE_AURA_Security_Fixes/
+/mide-admin-fix-v2/
+/mide-replace/
+/mide_admin_shared/
+/mide_aura_sidebar_fix/
+/profile_restore/
+
+# Temporary patch instructions and test output
+/INSTALL.txt
+/README-INSTALL.txt
+/README.txt
+/REPLACEMENT_GUIDE.txt
+/SETTINGS_PATCH.txt
+/test-results.txt
+
+# Local audit reports
+*_audit.txt
+project_audit.txt
+test_audit.txt

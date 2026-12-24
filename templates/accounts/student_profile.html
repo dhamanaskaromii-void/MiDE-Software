@@ -1,0 +1,185 @@
+
+{% extends 'accounts/student_base.html' %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/student_profile.css' %}">
+{% endblock %}
+
+{% block topbar %}
+<header class="topbar profile-topbar">
+    <button class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-controls="sidebar"
+            aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <div class="topbar-heading">
+        <h1>My Profile</h1>
+        <p>View your personal and academic information.</p>
+    </div>
+
+    <div class="topbar-right">
+        <span class="student-tag">Student Portal</span>
+        <div class="student-avatar" aria-label="Student avatar">
+            {{ student.full_name|default:"S"|first|upper }}
+        </div>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+
+    <!-- PROFILE INTRO -->
+    <section class="profile-hero">
+        <div class="profile-identity">
+            <div class="profile-avatar">
+                {{ student.full_name|default:"S"|first|upper }}
+            </div>
+
+            <div class="profile-identity-text">
+                <p class="eyebrow">STUDENT PROFILE</p>
+                <h2>{{ student.full_name|default:"Student" }}</h2>
+                <p class="profile-id">
+                    Student ID: {{ student.student_id|default:"Not assigned" }}
+                </p>
+            </div>
+        </div>
+
+        <div class="profile-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div>
+                <small>ADMISSION STATUS</small>
+                <strong>{{ student.get_status_display|default:"Not updated" }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- PERSONAL INFORMATION -->
+    <section class="profile-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">ABOUT YOU</span>
+                <h2>Personal Information</h2>
+                <p>Your registered personal details.</p>
+            </div>
+            <span class="section-symbol" aria-hidden="true">♙</span>
+        </div>
+
+        <div class="details-grid">
+            <article class="detail-card">
+                <span class="detail-icon" aria-hidden="true">♙</span>
+                <div class="detail-content">
+                    <p>Full Name</p>
+                    <h3>{{ student.full_name|default:"Not provided" }}</h3>
+                </div>
+            </article>
+
+            <article class="detail-card">
+                <span class="detail-icon" aria-hidden="true">▤</span>
+                <div class="detail-content">
+                    <p>Student ID</p>
+                    <h3>{{ student.student_id|default:"Not assigned" }}</h3>
+                </div>
+            </article>
+
+            <article class="detail-card">
+                <span class="detail-icon" aria-hidden="true">✉</span>
+                <div class="detail-content">
+                    <p>Email Address</p>
+                    <h3>{{ student.email|default:"Not added" }}</h3>
+                </div>
+            </article>
+
+            <article class="detail-card">
+                <span class="detail-icon" aria-hidden="true">☎</span>
+                <div class="detail-content">
+                    <p>Contact Number</p>
+                    <h3>{{ student.phone_number|default:"Not added" }}</h3>
+                </div>
+            </article>
+
+            <article class="detail-card">
+                <span class="detail-icon" aria-hidden="true">▣</span>
+                <div class="detail-content">
+                    <p>Date of Birth</p>
+                    <h3>{{ student.date_of_birth|date:"d M Y"|default:"Not added" }}</h3>
+                </div>
+            </article>
+
+            <article class="detail-card">
+                <span class="detail-icon" aria-hidden="true">⌖</span>
+                <div class="detail-content">
+                    <p>Address</p>
+                    <h3>{{ student.address|default:"Not added" }}</h3>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- ACADEMIC INFORMATION -->
+    <section class="profile-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">YOUR EDUCATION</span>
+                <h2>Academic Information</h2>
+                <p>Your current academic interests and admission details.</p>
+            </div>
+            <span class="section-symbol" aria-hidden="true">▤</span>
+        </div>
+
+        <div class="academic-card">
+            <div class="academic-row">
+                <div class="academic-detail">
+                    <p>Preferred Course</p>
+                    <h3>{{ student.preferred_course|default:"Not selected yet" }}</h3>
+                </div>
+                <span class="academic-icon" aria-hidden="true">◎</span>
+            </div>
+
+            <div class="academic-divider"></div>
+
+            <div class="academic-row">
+                <div class="academic-detail">
+                    <p>Admission Status</p>
+                    <h3>{{ student.get_status_display|default:"Not updated" }}</h3>
+                </div>
+                <span class="academic-status">
+                    {{ student.get_status_display|default:"Pending update" }}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROFILE REMINDER -->
+    <section class="profile-reminder">
+        <div class="reminder-icon" aria-hidden="true">✦</div>
+
+        <div class="reminder-copy">
+            <h2>Keep your profile up to date</h2>
+            <p>
+                Accurate information helps MiDE AURA provide more relevant
+                course, college and career guidance.
+            </p>
+        </div>
+
+        <a href="{% url 'student_dashboard' %}" class="back-button">
+            Back to Dashboard <span aria-hidden="true">→</span>
+        </a>
+    </section>
+
+    <footer class="dashboard-footer">
+        <p>© 2026 MiDE AURA. All rights reserved.</p>
+        <span>Innovate. Develop. Empower.</span>
+    </footer>
+
+</div>
+{% endblock %}

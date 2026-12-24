@@ -4,12 +4,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from django.db import transaction
-
+from colleges.models import College
+from django.db import models
 from accounts.decorators import role_required
 from .forms import StudentForm, StudentProfileForm, StudentCoursePreferenceForm
 from .models import Student, StudentCoursePreference
-
+from notifications.utils import create_notification
 User = get_user_model()
+
 
 
 @login_required
@@ -48,6 +50,21 @@ def register_student(request):
                     student.user = None
 
                 student.save()
+
+            # Notify the assigned counsellor.
+            if (
+                student.assigned_counsellor
+                and student.assigned_counsellor != request.user
+            ):
+                create_notification(
+                    recipient=student.assigned_counsellor,
+                    title='New Student Assigned',
+                    message=(
+                        f'Student {student.full_name} '
+                        f'has been assigned to you.'
+                    ),
+                    notification_type='STUDENT'
+                )
 
             messages.success(
                 request,
@@ -170,7 +187,8 @@ def student_profile(request):
             'student': student,
             'form': form,
             'profile_completion': profile_completion,
-            'missing_fields': missing_fields
+            'missing_fields': missing_fields,
+            'active_page': 'profile'
         }
     )
 
@@ -232,6 +250,7 @@ def student_course_preferences(request):
     context = {
         'form': form,
         'preferences': preferences,
+        'active_page': 'preferences',
     }
 
     return render(
@@ -273,7 +292,8 @@ def edit_course_preference(request, pk):
         'students/edit_course_preference.html',
         {
             'form': form,
-            'preference': preference
+            'preference': preference,
+            'active_page': 'preferences'
         }
     )
 
@@ -303,3 +323,145 @@ def delete_course_preference(request, pk):
     )
 
     return redirect('student_course_preferences')
+
+@login_required
+@role_required('STUDENT')
+def student_college_explorer(request):
+    """
+    Student-facing college explorer.
+    Displays active colleges and their active courses.
+    """
+
+    from django.db.models import Q, Prefetch
+    from colleges.models import College, Course
+
+    # Get active colleges.
+    colleges = College.objects.filter(
+        is_active=True
+    )
+
+    # Search filters.
+    search_query = request.GET.get('q', '').strip()
+    course_level = request.GET.get('level', '').strip()
+    college_type = request.GET.get('type', '').strip()
+
+    if search_query:
+        colleges = colleges.filter(
+            Q(name__icontains=search_query) |
+            Q(city__icontains=search_query) |
+            Q(district__icontains=search_query) |
+            Q(courses__name__icontains=search_query,
+              courses__is_active=True)
+        ).distinct()
+
+    if course_level:
+        colleges = colleges.filter(
+            courses__is_active=True,
+            courses__level=course_level
+        ).distinct()
+
+    if college_type:
+        colleges = colleges.filter(
+            college_type=college_type
+        )
+
+    # Prefetch active courses only ONCE.
+    colleges = colleges.prefetch_related(
+        Prefetch(
+            'courses',
+            queryset=Course.objects.filter(is_active=True)
+        )
+    )
+
+    context = {
+        'colleges': colleges,
+        'search_query': search_query,
+        'selected_level': course_level,
+        'selected_type': college_type,
+        'total_colleges': colleges.count(),
+        'active_page': 'colleges',
+    }
+
+    return render(
+        request,
+        'students/college_explorer.html',
+        context
+    )
+
+@login_required
+@role_required('STUDENT')
+def career_guidance(request):
+    """
+    Displays general career guidance and available courses.
+    """
+
+    from colleges.models import Course
+
+    courses = Course.objects.filter(
+        is_active=True,
+        college__is_active=True
+    ).select_related('college')
+
+    career_paths = [
+        {
+            'title': 'Engineering & Technology',
+            'description': 'Explore engineering, technology, design and development careers.',
+            'careers': [
+                'Software Developer',
+                'Mechanical Engineer',
+                'Civil Engineer',
+                'Electrical Engineer',
+                'Technology Consultant',
+            ],
+            'icon': '⚙',
+        },
+        {
+            'title': 'Computer Science & IT',
+            'description': 'Explore computing, software development and information technology.',
+            'careers': [
+                'Web Developer',
+                'Software Engineer',
+                'Database Administrator',
+                'Cybersecurity Analyst',
+                'IT Support Specialist',
+            ],
+            'icon': '💻',
+        },
+        {
+            'title': 'Pharmacy & Healthcare',
+            'description': 'Explore pharmaceutical education and healthcare opportunities.',
+            'careers': [
+                'Pharmacist',
+                'Quality Control Analyst',
+                'Drug Safety Associate',
+                'Pharmaceutical Researcher',
+                'Medical Representative',
+            ],
+            'icon': '⚕',
+        },
+        {
+            'title': 'Management & Business',
+            'description': 'Explore business operations, management and entrepreneurship.',
+            'careers': [
+                'Business Analyst',
+                'Marketing Executive',
+                'Operations Manager',
+                'Entrepreneur',
+                'Human Resources Executive',
+            ],
+            'icon': '▣',
+        },
+    ]
+
+    context = {
+        'career_paths': career_paths,
+        'available_courses': courses,
+        'total_courses': courses.count(),
+        'active_page': 'career',
+    }
+
+    return render(
+        request,
+        'students/career_guidance.html',
+        context
+    )
